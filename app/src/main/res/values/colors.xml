@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 라이트 모드 — 깔끔한 모던 핀테크 스타일(인디고/블루 포인트) -->
+    <color name="ground">#F2F4F6</color>
+    <color name="card">#FFFFFF</color>
+    <color name="card_stroke">#E9ECF0</color>
+    <color name="fill">#EEF1F4</color>
+    <color name="fill_strong">#E5E8EC</color>
+    <color name="indigo">#4B57E8</color>
+    <color name="indigo_deep">#3843D0</color>
+    <color name="indigo_soft">#EEF0FF</color>
+    <color name="indigo_track">#DDE1FF</color>
+    <color name="indigo_border">#C3C9FF</color>
+    <color name="blue">#3182F6</color>
+    <color name="blue_soft">#E8F3FF</color>
+    <color name="red_now">#FF3B30</color>
+    <color name="text_primary">#191F28</color>
+    <color name="text_secondary">#6B7684</color>
+    <color name="text_muted">#8B95A1</color>
+    <color name="text_faint">#C4CBD3</color>
+    <color name="disabled">#BFC6CE</color>
+    <color name="divider">#E5E8EB</color>
+    <color name="ripple">#1A191F28</color>
+    <color name="white">#FFFFFF</color>
+    <color name="scrim">#66000000</color>
+
+    <!-- 카테고리 파스텔(배경 / 글자) -->
+    <color name="cat_school_bg">#E9ECF1</color>
+    <color name="cat_school_fg">#3D4A5C</color>
+    <color name="cat_school_line">#D5DBE3</color>
+    <color name="cat_study_bg">#FFF2BF</color>
+    <color name="cat_study_fg">#8A5A00</color>
+    <color name="cat_study_line">#F2DC93</color>
+    <color name="cat_online_bg">#D7F7E3</color>
+    <color name="cat_online_fg">#146C43</color>
+    <color name="cat_online_line">#B4EACB</color>
+    <color name="cat_sport_bg">#D6EBFF</color>
+    <color name="cat_sport_fg">#0B5DA8</color>
+    <color name="cat_sport_line">#B4D8FA</color>
+    <color name="cat_other_bg">#FFE3CF</color>
+    <color name="cat_other_fg">#A14A1A</color>
+    <color name="cat_other_line">#F8CCAE</color>
+</resources>

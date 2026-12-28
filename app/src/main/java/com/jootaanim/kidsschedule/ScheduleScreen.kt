@@ -1,0 +1,166 @@
+package com.jootaanim.kidsschedule
+
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+
+/** 메인 ‘시간표’ 화면 — 헤더(제목·주 이동·세그먼트) + 병렬 시간표 그리드 + 범례. */
+internal fun MainActivity.buildScheduleScreen(): View {
+    val d = data
+    val hidden = hiddenCategories
+    val col = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        tag = "schedule_screen"
+        setPadding(dp(14f), dp(8f), dp(14f), dp(16f))
+    }
+
+    // ── 1행: 앱 제목 + 공유 버튼 ──
+    val rowA = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    rowA.addView(
+        styledText(getString(R.string.app_name), 19f, col(R.color.text_primary), bold = true).apply {
+            tag = "screen_title"
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        },
+        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+    )
+    val share = pillButton(
+        text = getString(R.string.share_button),
+        textColor = col(R.color.indigo),
+        bg = col(R.color.indigo_soft),
+        strokeColor = col(R.color.indigo_border),
+        tag = "btn_share",
+        heightDp = 32f,
+        radiusDp = 11f,
+        sizeSp = 12.5f,
+        hPadDp = 12f,
+    )
+    share.setOnClickListener { showShareDialog() }
+    rowA.addView(share)
+    col.addView(rowA, matchWrap())
+
+    // ── 2행: 주간 기간 + 이전/이번 주/다음 ──
+    val rowB = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    rowB.addView(
+        styledText(Formats.weekRange(weekStart), 14.5f, col(R.color.text_secondary), bold = true).apply {
+            tag = "week_range"
+        },
+        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+    )
+    fun navBtn(text: String, tag: String, onClick: () -> Unit): TextView = pillButton(
+        text = text,
+        textColor = col(R.color.text_primary),
+        bg = col(R.color.card),
+        strokeColor = col(R.color.card_stroke),
+        tag = tag,
+        heightDp = 30f,
+        radiusDp = 10f,
+        sizeSp = 12.5f,
+        hPadDp = 10f,
+    ).apply { setOnClickListener { onClick() } }
+    rowB.addView(navBtn("‹", "btn_prev_week") { shiftWeek(-1) })
+    rowB.addView(
+        navBtn(getString(R.string.btn_this_week), "btn_this_week") { goThisWeek() },
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            leftMargin = dp(5f)
+            rightMargin = dp(5f)
+        },
+    )
+    rowB.addView(navBtn("›", "btn_next_week") { shiftWeek(1) })
+    col.addView(rowB, matchWrap().apply { topMargin = dp(4f) })
+
+    // ── 3행: 세그먼트 탭 (오늘 / 월·화 / 수~금 / 전체) ──
+    val segRow = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        tag = "segment_row"
+    }
+    val segRes = listOf(R.string.seg_today, R.string.seg_mon_tue, R.string.seg_wed_fri, R.string.seg_all)
+    for ((i, res) in segRes.withIndex()) {
+        val selected = i == segment
+        val pill = pillButton(
+            text = getString(res),
+            textColor = col(if (selected) R.color.white else R.color.text_secondary),
+            bg = col(if (selected) R.color.indigo else R.color.card),
+            strokeColor = if (selected) 0 else col(R.color.card_stroke),
+            tag = "seg_$i",
+            heightDp = 34f,
+            radiusDp = 12f,
+            sizeSp = 12.5f,
+            hPadDp = 4f,
+        )
+        pill.setOnClickListener { selectSegment(i) }
+        segRow.addView(
+            pill,
+            LinearLayout.LayoutParams(0, dp(34f), 1f).apply { leftMargin = if (i == 0) 0 else dp(4f) },
+        )
+    }
+    col.addView(segRow, matchWrap().apply { topMargin = dp(8f) })
+
+    // ── 4행: 시간표 그리드 카드들 ──
+    val today = AppClock.today()
+    val nowMin = AppClock.nowMinutes()
+    val groups = gridDayGroups()
+    for ((gi, group) in groups.withIndex()) {
+        val grid = TimetableGridView(this).apply {
+            data = d
+            days = group
+            hiddenCategories = hidden
+            todayDate = today
+            nowMinutes = nowMin
+            tag = "timetable_grid_$gi"
+            onEventTap = { ev -> showEventEditor(ev) }
+            onSlotTap = { date, child, slot -> showEventEditor(null, date, child.id, slot) }
+        }
+        grids.add(grid)
+        col.addView(grid, matchWrap().apply { topMargin = if (gi == 0) dp(10f) else dp(8f) })
+    }
+
+    // ── 5행: 범례(탭하면 카테고리 표시·숨김) ──
+    val legend = FlowLayout(this, 10f, 4f).apply { tag = "legend" }
+    for (id in CATEGORY_IDS) {
+        val isHidden = id in hidden
+        val name = categoryDisplayName(this, d, id)
+        val item = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isClickable = true
+            isFocusable = true
+            tag = "legend_$id"
+            alpha = if (isHidden) 0.38f else 1f
+            contentDescription = getString(R.string.legend_toggle_hint) + ": " + name
+            setOnClickListener { toggleCategory(id) }
+        }
+        val sw = View(this).apply {
+            background = rounded(col(categoryBgRes(id)), 3f, 1f, col(categoryLineRes(id)))
+            tag = "legend_swatch_$id"
+        }
+        item.addView(sw, LinearLayout.LayoutParams(dp(10f), dp(10f)))
+        item.addView(
+            styledText(
+                name,
+                10.5f,
+                col(if (isHidden) R.color.text_faint else R.color.text_secondary),
+                medium = !isHidden,
+            ).apply { setPadding(dp(4f), 0, 0, 0) }
+        )
+        legend.addView(item)
+    }
+    col.addView(legend, matchWrap().apply { topMargin = dp(8f) })
+
+    // ── 6행: 사용 안내 ──
+    col.addView(
+        styledText(getString(R.string.schedule_hint), 10f, col(R.color.text_muted)).apply {
+            tag = "schedule_hint"
+        },
+        matchWrap().apply { topMargin = dp(4f) },
+    )
+    return col
+}

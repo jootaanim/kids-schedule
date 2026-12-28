@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>초간단아이스케쥴 — 아이들 하루 일정을 한눈에</title>
+<meta name="description" content="초간단아이스케쥴: 두 아이의 학교·학원·화상수업·예체능 일정과 셔틀 승차·하차 시간까지 병렬 시간표로 한눈에. 현재 시간 빨간 줄 표시, 10개 언어 지원, 모든 일정은 기기 내부에만 저장됩니다.">
+<style>
+  :root { --ground:#F2F4F6; --card:#FFFFFF; --text:#191F28; --sub:#6B7684; --muted:#8B95A1; --indigo:#4B57E8; --indigo-deep:#3843D0; --indigo-soft:#EEF0FF; --red:#FF3B30; --mint:#12B886; --mint-soft:#D7F7E3; --line:#E5E8EB; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--ground); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif; line-height:1.65; word-break:keep-all; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 28px 20px 64px; }
+  header { display:flex; align-items:center; justify-content:space-between; padding: 4px 4px 24px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:18px; }
+  .brand img { width:38px; height:38px; border-radius:12px; }
+  header a { color:var(--sub); text-decoration:none; font-size:14px; font-weight:600; }
+  .hero { background:var(--card); border-radius:28px; padding:40px 32px; text-align:center; box-shadow:0 2px 12px rgba(25,31,40,.04); }
+  .hero img.app { width:112px; height:112px; border-radius:28px; box-shadow:0 8px 24px rgba(75,87,232,.25); }
+  .hero h1 { font-size:38px; margin:18px 0 8px; letter-spacing:-.03em; }
+  .hero p { color:var(--sub); font-size:17px; margin:0 auto; max-width:580px; }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:20px; }
+  .badge { background:var(--ground); color:#4E5968; border-radius:999px; padding:8px 14px; font-size:13px; font-weight:700; }
+  .badge.indigo { background:var(--indigo-soft); color:var(--indigo-deep); }
+  .badge.mint { background:var(--mint-soft); color:#0B7A55; }
+  .badge.red { background:#FFE9E7; color:#D92D20; }
+  h2 { font-size:22px; letter-spacing:-.02em; margin:36px 4px 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
+  .card { background:var(--card); border-radius:22px; padding:22px 22px; box-shadow:0 2px 10px rgba(25,31,40,.04); }
+  .card .emoji { font-size:24px; }
+  .card h3 { font-size:17px; margin:10px 0 6px; letter-spacing:-.01em; }
+  .card p { margin:0; color:var(--sub); font-size:14px; }
+  .notice { background:var(--card); border-radius:22px; padding:22px; margin-top:12px; font-size:14px; color:var(--sub); }
+  .notice strong { color:var(--text); }
+  .links { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .links a { display:inline-block; background:var(--indigo); color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:12px 18px; border-radius:14px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:36px; }
+  footer a { color:var(--sub); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="icon-512.png" alt="초간단아이스케쥴 아이콘"> 초간단아이스케쥴</div>
+    <a href="privacy-policy.html">개인정보처리방침</a>
+  </header>
+
+  <section class="hero">
+    <img class="app" src="icon-512.png" alt="초간단아이스케쥴 앱 아이콘">
+    <h1>초간단아이스케쥴</h1>
+    <p>두 아이의 학교·학원·화상수업·예체능 일정과 셔틀 승차·하차 시간까지, 병렬 시간표 하나로 한눈에. 지금 이 시각이 어디쯤인지 빨간 가로줄이 알려 줘요. 10개 언어로 깔끔하게 써 보세요.</p>
+    <div class="badges">
+      <span class="badge indigo">깔끔한 미니멀 UI</span>
+      <span class="badge red">현재 시간 빨간 가로줄</span>
+      <span class="badge mint">기기 내부에만 저장</span>
+      <span class="badge">10개 언어 지원</span>
+      <span class="badge">무료 · 회원가입 없음</span>
+    </div>
+    <div class="links" style="justify-content:center">
+      <a href="privacy-policy.html">개인정보처리방침 보기</a>
+    </div>
+  </section>
+
+  <h2>주요 기능</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="emoji">🗓️</div>
+      <h3>아이별 병렬 시간표</h3>
+      <p>요일 아래에 아이 컬럼을 나란히 두어 누가 언제 어디에 있는지 한 화면에서 비교할 수 있어요. 오늘·월·화·수~금·전체 보기로 빠르게 전환합니다.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">🔴</div>
+      <h3>현재 시간 빨간 가로줄</h3>
+      <p>지금 시각을 선명한 빨간 가로줄과 왼쪽 점으로 표시해요. 1분마다 저절로 갱신되고, 표시 시간 범위를 벗어나면 깔끔하게 숨겨집니다.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">🚌</div>
+      <h3>셔틀 승차·하차 시간</h3>
+      <p>학원 셔틀이나 픽업 시간을 일정마다 승차·하차로 함께 적어 두면 블록 안에 “승차 5:30 · 하차 7:15”처럼 보여 줍니다.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">🎨</div>
+      <h3>5가지 파스텔 카테고리</h3>
+      <p>학교·방과후, 공부·학원, 화상·과외, 예체능·스포츠, 기타 일정으로 색을 구분하고 이름을 바꿀 수 있어요. 범례를 누르면 카테고리별로 표시·숨김도 됩니다.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">👧👦</div>
+      <h3>아이 1~4명 · 매주 반복 / 특정 날짜</h3>
+      <p>아이를 최대 4명까지 추가하고 이름과 색상을 바꿀 수 있어요. 일정은 매주 요일 반복 또는 특정 날짜 하루만으로 저장합니다.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">📤</div>
+      <h3>시간표 이미지 공유·저장</h3>
+      <p>오늘 또는 이번 주 시간표를 깔끔한 PNG 이미지로 만들어 가족 카톡 등에 공유하거나 갤러리에 저장할 수 있어요.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">🌍</div>
+      <h3>10개 언어 지원</h3>
+      <p>한국어·영어·일본어·중국어 번체·스페인어·포르투갈어(브라질)·독일어·프랑스어·인도네시아어·베트남어를 지원하며, 설정에서 앱 언어를 직접 고를 수 있어요.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">⏰</div>
+      <h3>표시 시간 범위 설정</h3>
+      <p>기본은 13:00~21:30. 설정에서 시작·종료 시각을 바꿔 08:00~22:00처럼 하루 전체를 펼쳐 볼 수 있어요.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">🔒</div>
+      <h3>내 기기에만 저장</h3>
+      <p>일정과 설정은 서버로 전송하지 않고 기기 내부에만 보관합니다. 계정도 로그인도 필요 없어요.</p>
+    </div>
+  </div>
+
+  <h2>알려 두실 점</h2>
+  <div class="notice">
+    <p style="margin:0 0 8px"><strong>광고 안내.</strong> 앱 하단에는 Google AdMob 배너 광고가 게재되며, 광고 맞춤설정에 광고 ID가 사용될 수 있습니다. 자세한 내용은 <a href="privacy-policy.html">개인정보처리방침</a>에서 확인하세요.</p>
+    <p style="margin:0 0 8px"><strong>기기 내부 저장.</strong> 일정·아이 정보·설정은 이용자의 기기(SharedPreferences)에만 저장됩니다. 앱을 삭제하거나 설정 → 데이터 초기화로 모두 지울 수 있어요.</p>
+    <p style="margin:0"><strong>문의.</strong> <a href="mailto:psdus0331@gmail.com">psdus0331@gmail.com</a></p>
+  </div>
+
+  <footer>
+    © 2026 초간단아이스케쥴 · <a href="privacy-policy.html">개인정보처리방침</a>
+  </footer>
+</div>
+</body>
+</html>
