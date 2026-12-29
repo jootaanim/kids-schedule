@@ -315,7 +315,7 @@ class SettingsTest {
     @Test
     fun infoCard_versionNoticesAndPrivacyPolicy() {
         val act = openSettings()
-        assertEquals("v1.0.1", textOf(act, "app_version"))
+        assertEquals("v1.0.2", textOf(act, "app_version"))
         val local = (requireTag(act, "local_only_notice") as TextView).text.toString()
         assertTrue(local.contains("이 기기에만 저장"))
         val admob = (requireTag(act, "admob_notice") as TextView).text.toString()

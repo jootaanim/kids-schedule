@@ -29,7 +29,7 @@ import java.time.LocalDateTime
 import java.util.Locale
 
 /**
- * v1.0.1 인앱 결제 — 광고 제거(remove_ads, ₩2,900) 검증.
+ * v1.0.1~v1.0.2 인앱 결제(Billing 8.3.0) — 광고 제거(remove_ads, ₩2,900) 검증.
  * - AdFreeStore 캐시(SharedPreferences) 왕복
  * - Play 미연결(Robolectric) 환경에서 크래시 0건 + 기본가 ₩2,900 + 구매 복원 버튼
  * - 구매 완료 시 즉시 배너 숨김·재로드 차단·`광고 제거 완료 ✓` 배지·재시작 후 유지
@@ -124,7 +124,7 @@ class BillingTest {
     private fun code(c: Int): BillingResult =
         BillingResult.newBuilder().setResponseCode(c).build()
 
-    // Billing 7.1.1 의 JSON 원시값: 0 → PURCHASED, 4 → PENDING (getPurchaseState 가 4만 PENDING 으로 매핑)
+    // Billing 8.3.0 의 JSON 원시값: 0 → PURCHASED, 4 → PENDING (getPurchaseState 가 4만 PENDING 으로 매핑)
     private fun purchase(token: String, state: Int = 0, acknowledged: Boolean = false): Purchase =
         Purchase(
             """{"orderId":"GPA.1234-5678-1234-56789","packageName":"com.jootaanim.kidsschedule",""" +
@@ -432,6 +432,35 @@ class BillingTest {
             assertTrue("$d has billing keys", k.containsAll(billingKeys))
             assertEquals("$d same keys as default", translatable, k)
         }
+    }
+
+    // ───────────── v1.0.2: Google Play Billing 8.3.0 업그레이드 ─────────────
+
+    @Test
+    fun billingLibrary_is8_3_0_andExposes8xApi() {
+        // 8.x에서 새로 생긴 QueryProductDetailsResult — 7.x에는 없는 클래스다.
+        val queryResult = Class.forName("com.android.billingclient.api.QueryProductDetailsResult")
+        assertNotNull(queryResult.getMethod("getProductDetailsList"))
+        // 8.x 1회성 상품 오퍼 목록과 offerToken
+        val details = Class.forName("com.android.billingclient.api.ProductDetails")
+        assertNotNull(details.getMethod("getOneTimePurchaseOfferDetailsList"))
+        val offer = Class.forName("com.android.billingclient.api.ProductDetails\$OneTimePurchaseOfferDetails")
+        assertNotNull(offer.getMethod("getOfferToken"))
+        assertNotNull(offer.getMethod("getFormattedPrice"))
+        // 8.x 자동 재연결·1회성 상품 pending 구매 파라미터
+        val builder = Class.forName("com.android.billingclient.api.BillingClient\$Builder")
+        assertNotNull(builder.getMethod("enableAutoServiceReconnection"))
+        assertNotNull(Class.forName("com.android.billingclient.api.PendingPurchasesParams"))
+        // BillingManager가 8.x API를 실제로 쓰는지(소스 기준)
+        val manager = File(projectRoot(), "app/src/main/java/com/jootaanim/kidsschedule/BillingManager.kt")
+            .readText(Charsets.UTF_8)
+        assertTrue(manager.contains("QueryProductDetailsResult"))
+        assertTrue(manager.contains("oneTimePurchaseOfferDetailsList"))
+        assertTrue(manager.contains("enableAutoServiceReconnection()"))
+        assertTrue(manager.contains("setOfferToken("))
+        // 버전: v1.0.2 (versionCode 3)
+        assertEquals("1.0.2", BuildConfig.VERSION_NAME)
+        assertEquals(3, BuildConfig.VERSION_CODE)
     }
 
     // ───────────── 금지 브랜드명 0건 ─────────────

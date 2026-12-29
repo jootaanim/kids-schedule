@@ -31,7 +31,7 @@ import java.time.LocalDateTime
 /**
  * Robolectric API 35 · 1080×1920(xhdpi 아님 xxhdpi 360×640dp) 환경에서 핵심 화면 4장을 실제로 렌더해 PNG 로 저장한다.
  * v1.0.1: 광고 제거 카드(`remove-ads`)와 구매 후 화면(`ad-removed`)도 함께 렌더한다.
- * 저장 위치: downloads/kids-schedule-store-v1.0.1/screenshots/
+ * 저장 위치: downloads/kids-schedule-store-v1.0.2/screenshots/
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -46,7 +46,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/kids-schedule-store-v1.0.1/screenshots")
+                File("/workspace/downloads/kids-schedule-store-v1.0.2/screenshots")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )
