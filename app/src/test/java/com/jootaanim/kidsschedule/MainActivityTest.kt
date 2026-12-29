@@ -217,6 +217,93 @@ class MainActivityTest {
         assertEquals("12/28 ~ 1/3", textOf(act, "week_range"))
     }
 
+    /**
+     * 안드메이트 테스터 제보(2026-12-30 수요일): ‘오늘’ 탭에서 다음 주로 넘기면
+     * 날짜 범위만 바뀌고 표는 오늘 그대로 남던 버그.
+     * → ‘오늘’ 탭에서도 지금 보고 있는 주(weekStart)의 오늘과 같은 요일을 보여 줘야 한다.
+     */
+    @Test
+    fun todaySegment_nextAndPrevWeek_showsSameWeekdayOfThatWeek() {
+        AppClock.overrideNow = LocalDateTime.of(2026, 12, 30, 15, 0) // 수요일, 표시 범위(13:00~21:30) 안
+        val act = launch()
+        val today = LocalDate.parse("2026-12-30")
+        assertEquals("12/28 ~ 1/3", textOf(act, "week_range"))
+        assertEquals(1, act.grids.size)
+        assertEquals(listOf(today), act.grids[0].days)
+
+        // 다음 주 → 같은 요일(수요일) 2027-01-06
+        clickTag(act, "btn_next_week")
+        assertEquals("1/4 ~ 1/10", textOf(act, "week_range"))
+        assertEquals(1, act.grids.size)
+        assertEquals(listOf(LocalDate.parse("2027-01-06")), act.grids[0].days)
+        assertEquals(today.dayOfWeek, act.grids[0].days.single().dayOfWeek)
+        // 빨간 현재 시간 줄·오늘 표시는 실제 오늘에만 — 다른 주의 같은 요일에는 없다
+        layoutAt(act)
+        assertFalse("다른 주 칸은 오늘이 아니다", act.grids[0].dayGroups(act.grids[0].width.toFloat()).single().isToday)
+        assertNull("다른 주 칸에는 빨간 줄을 그리지 않는다", act.grids[0].nowLineGeometry())
+
+        // ‘이번 주’로 돌아오면 다시 오늘(12/30)
+        clickTag(act, "btn_this_week")
+        assertEquals("12/28 ~ 1/3", textOf(act, "week_range"))
+        assertEquals(listOf(today), act.grids[0].days)
+        layoutAt(act)
+        assertTrue("이번 주 오늘 칸은 오늘이다", act.grids[0].dayGroups(act.grids[0].width.toFloat()).single().isToday)
+        assertNotNull("이번 주 오늘 칸에는 빨간 줄", act.grids[0].nowLineGeometry())
+
+        // 이전 주 → 지난주 수요일 12/23
+        clickTag(act, "btn_prev_week")
+        assertEquals("12/21 ~ 12/27", textOf(act, "week_range"))
+        assertEquals(listOf(LocalDate.parse("2026-12-23")), act.grids[0].days)
+        layoutAt(act)
+        assertNull(act.grids[0].nowLineGeometry())
+
+        // 이전 주로 두 번 더 가도 같은 요일(수요일) 유지 → 12/16, 12/9
+        clickTag(act, "btn_prev_week")
+        assertEquals(listOf(LocalDate.parse("2026-12-16")), act.grids[0].days)
+        assertEquals("12/14 ~ 12/20", textOf(act, "week_range"))
+        clickTag(act, "btn_prev_week")
+        assertEquals(listOf(LocalDate.parse("2026-12-09")), act.grids[0].days)
+        assertEquals("12/7 ~ 12/13", textOf(act, "week_range"))
+    }
+
+    @Test
+    fun todaySegment_weekShift_sharedWithOtherSegments_andTodayTabResetsToThisWeek() {
+        // 2026-12-28 월요일
+        val act = launch()
+        assertEquals(listOf(today), act.grids[0].days)
+
+        // ‘오늘’ 탭에서 다음 주로 → 그 주의 월요일(2027-01-04)
+        clickTag(act, "btn_next_week")
+        assertEquals("1/4 ~ 1/10", textOf(act, "week_range"))
+        assertEquals(listOf(LocalDate.parse("2027-01-04")), act.grids[0].days)
+
+        // 같은 주 그대로 ‘수~금’ 탭 → 1/6·1/7·1/8
+        clickTag(act, "seg_2")
+        assertEquals(
+            listOf(
+                listOf(LocalDate.parse("2027-01-06")),
+                listOf(LocalDate.parse("2027-01-07")),
+                listOf(LocalDate.parse("2027-01-08")),
+            ),
+            act.grids.map { it.days },
+        )
+        // 같은 주 그대로 ‘전체’ 탭 → 월~금이 1/4~1/8
+        clickTag(act, "seg_3")
+        assertEquals(LocalDate.parse("2027-01-04"), act.grids[0].days.single())
+        assertEquals(LocalDate.parse("2027-01-08"), act.grids[4].days.single())
+
+        // ‘오늘’ 탭을 누르면 이번 주(오늘 주)로 돌아온다
+        clickTag(act, "seg_0")
+        assertEquals("12/28 ~ 1/3", textOf(act, "week_range"))
+        assertEquals(listOf(today), act.grids[0].days)
+        assertEquals(today, act.grids[0].todayDate)
+
+        // 이번 주에서 이전 주로 → 지난주 월요일(12/21)
+        clickTag(act, "btn_prev_week")
+        assertEquals("12/21 ~ 12/27", textOf(act, "week_range"))
+        assertEquals(listOf(LocalDate.parse("2026-12-21")), act.grids[0].days)
+    }
+
     @Test
     fun legendTap_togglesCategoryVisibility() {
         val act = launch()

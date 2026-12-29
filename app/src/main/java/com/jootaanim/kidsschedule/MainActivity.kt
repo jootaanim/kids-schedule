@@ -166,7 +166,9 @@ class MainActivity : AppCompatActivity() {
     internal fun segmentDays(): List<LocalDate> {
         val mon = weekStart
         return when (segment) {
-            SEG_TODAY -> listOf(AppClock.today())
+            // ‘오늘’ 보기 — 지금 보고 있는 주(weekStart)에서 오늘과 같은 요일.
+            // 이번 주면 오늘 그대로이고, ‘>’/‘<’로 주차를 옮기면 그 주의 같은 요일을 보여 준다.
+            SEG_TODAY -> listOf(mon.plusDays((AppClock.today().dayOfWeek.value - 1).toLong()))
             SEG_MON_TUE -> listOf(mon, mon.plusDays(1))
             SEG_WED_FRI -> listOf(mon.plusDays(2), mon.plusDays(3), mon.plusDays(4))
             else -> {
