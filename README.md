@@ -4,8 +4,10 @@
 요일 아래에 아이 컬럼을 나란히 두고, 학교·학원·화상수업·예체능 일정과 **셔틀 승차·하차 시간**을
 파스텔 블록으로 정리합니다. 지금 이 시각이 어디쯤인지 **빨간 가로줄**이 1분마다 알려 줘요.
 
+> v1.0.1: 인앱 결제 **광고 제거**(`remove_ads`, 1회성 영구 · ₩2,900)를 Google Play Billing 7.1.1로 추가했습니다. 설정 탭의 `광고 제거` 카드에서 구매·구매 복원이 가능하고, 구매 즉시 배너를 숨긴다. v1.0.0의 병렬 시간표·빨간 현재 시간 줄·10개 언어 기능은 그대로입니다.
+
 - 패키지명: `com.jootaanim.kidsschedule`
-- 버전: `1.0.0` (versionCode 1)
+- 버전: `1.0.1` (versionCode 2)
 - 최소 지원: Android 8.0 (API 26) / targetSdk 36
 - 언어: 한국어·영어·일본어·중국어 번체·스페인어·포르투갈어(브라질)·독일어·프랑스어·인도네시아어·베트남어 (10개 언어 + 영어 폴백)
 - 광고: 하단 **Google AdMob 배너** (앱 ID `ca-app-pub-4656291081553950~5590285598` · `banner_main` `ca-app-pub-4656291081553950/7641733861` / 디버그 빌드는 Google 공식 테스트 ID)
@@ -37,7 +39,15 @@
 - 카테고리 이름 변경(기본값 복원 가능)
 - 앱 언어 선택(시스템 기본 + 10개 언어, `attachBaseContext` 로 즉시 적용)
 - 데이터 초기화 / 샘플 데이터 다시 채우기
+- **광고 제거(인앱 결제 v1.0.1)**: 1회성 비소모성 상품 `remove_ads`(기본 표시가 ₩2,900, Play 연결 시 `formattedPrice` 실시간 사용) 구매 버튼 · **구매 복원** 버튼 · 구매 후 `광고 제거 완료 ✓` 배지
 - 개인정보처리방침 링크(`https://jootaanim.github.io/kids-schedule/privacy-policy.html`), 버전, 로컬 저장·AdMob 고지
+
+### 5) 광고 제거 인앱 결제 (v1.0.1)
+- Google Play Billing(`billing-ktx:7.1.1`)으로 1회성 영구 `remove_ads` 상품을 구매한다.
+- 앱 시작·복귀(`onResume`) 때 `queryPurchasesAsync(INAPP)`로 구매 내역을 자동 복원하고, 승인되지 않은 구매는 `acknowledgePurchase`로 즉시 승인한다.
+- 구매가 확인되면 배너 슬롯을 즉시 `GONE`으로 숨기고(본문이 그만큼 넓어져 여백이 바로 복구된다) 재로드를 막으며, `SharedPreferences("billing_prefs")` 캐시로 오프라인·재시작 뒤에도 광고를 숨긴다. 구매 후에는 **`광고 제거 완료 ✓`** 배지를 보여 준다.
+- 환불·취소로 Play 구매 내역이 사라진 것이 확인되면 광고를 다시 보여 준다. Play 스토어가 없는 에뮬레이터·Robolectric에서는 크래시 없이 안내 문구로 대체한다.
+- 결제 UI는 `res/values/bools.xml`의 `billing_enabled`(스토어용 `true`, 광고 없는 개인용 빌드는 `false`)로 분리한다.
 
 ## 화면·레이아웃 구조 (광고 비겹침 3단)
 ```
@@ -51,7 +61,9 @@ root_column (세로 LinearLayout)
 ## 소스 구조
 ```
 app/src/main/java/com/jootaanim/kidsschedule/
-  MainActivity.kt        진입 Activity, 3단 레이아웃, 세그먼트/주 이동, 시계 티커, 공유·저장, 설정 동작, AdMob
+  MainActivity.kt        진입 Activity, 3단 레이아웃, 세그먼트/주 이동, 시계 티커, 공유·저장, 설정 동작, AdMob·광고 제거 결제 연동
+  AdFreeStore.kt         광고 제거 상태 캐시(SharedPreferences "billing_prefs")
+  BillingManager.kt      Google Play Billing 7.1.1 — remove_ads 구매·복원·승인
   ScheduleScreen.kt      메인 시간표 화면 빌더 (헤더·세그먼트·그리드·범례·힌트)
   TimetableGridView.kt   병렬 시간표 그리드 커스텀 뷰 (격자·블록·빨간 현재 시간 줄·탭 히트테스트·접근성)
   ShareCardRenderer.kt   시간표 PNG 이미지 렌더러 (1080px)
@@ -90,8 +102,9 @@ RELEASE_SIGNING_PROPERTIES=/workspace/downloads/kids-schedule-keystore/keystore.
 - `MainActivityTest` — 헤더·기간·세그먼트 전환, 주 이동, 범례 필터, **빨간 줄 위치·1분 갱신·범위 밖 숨김·오늘 그룹 한정**, 자정 롤오버, 빈 칸 탭→추가, 블록 탭→수정→삭제, 승차·하차, 공유 미리보기·FileProvider 인텐트, **배너 3단 비겹침 레이아웃**
 - `RedLineRenderTest` — 실제 픽셀(네이티브 그래픽)로 빨간 줄 두께 2dp·왼쪽 점·다른 요일엔 없음·1분마다 내려감·범위 밖 소멸 확인
 - `SettingsTest` — 아이 추가/이름/색상/삭제, 표시 범위, 카테고리 이름, 초기화/샘플, 언어 선택, 개인정보처리방침
+- `BillingTest` — `AdFreeStore` 캐시 왕복, Play 미연결 환경 크래시 0건·기본가 ₩2,900·구매 복원 버튼, 구매 시 즉시 배너 숨김·`광고 제거 완료 ✓` 배지·재시작 유지, 환불·자동 복원·대기·취소 상태, 10개 언어 결제 문자열, 금지 브랜드명 0건
 - `BrandingAndLocaleTest` — 10개 언어 문자열 완전성, **브랜드명 0건 단언**, locales_config, 기기·앱 언어별 화면
-- `ScreenshotRenderTest` — 1080×1920 스크린샷 4장(+추가 다이얼로그) 렌더: `downloads/kids-schedule-store-v1.0.0/screenshots/`
+- `ScreenshotRenderTest` — 1080×1920 스크린샷 4장(+추가 다이얼로그)와 광고 제거 전후 2장(`remove-ads`, `ad-removed`) 렌더: `downloads/kids-schedule-store-v1.0.1/screenshots/`
 
 ## 개인정보·문의
 - 개인정보처리방침: https://jootaanim.github.io/kids-schedule/privacy-policy.html
