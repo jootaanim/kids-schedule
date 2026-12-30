@@ -27,7 +27,7 @@ import java.time.LocalDateTime
 
 /**
  * Robolectric API 35 · 1080×1920(360×640dp, xxhdpi) 환경에서 핵심 화면을 실제로 렌더해 PNG 로 저장한다.
- * 저장 위치: downloads/kids-schedule-store-v1.0.5/screenshots/ (SCREENSHOT_OUT_DIR 로 바꿀 수 있음)
+ * 저장 위치: downloads/kids-schedule-store-v1.0.6/ (SCREENSHOT_OUT_DIR 로 바꿀 수 있음)
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -42,7 +42,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/kids-schedule-store-v1.0.5/screenshots")
+                File("/workspace/downloads/kids-schedule-store-v1.0.6")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )
@@ -121,6 +121,32 @@ class ScreenshotRenderTest {
         return null
     }
 
+    private fun boundsIn(root: View, child: View): android.graphics.Rect {
+        var x = 0
+        var y = 0
+        var p: View? = child
+        while (p != null && p !== root) {
+            x += p.left
+            y += p.top
+            p = p.parent as? View
+        }
+        return android.graphics.Rect(x, y, x + child.width, y + child.height)
+    }
+
+    /** 설정 화면에서 ‘주말 표시’ 카드(스위치 + 보조 문구)가 화면 안에 다 들어오도록 스크롤한다. */
+    private fun scrollToWeekendCard(act: MainActivity) {
+        layoutFull(act)
+        val decor = act.window.decorView
+        val card = findTag(decor, "settings_weekend_card") ?: return
+        val scroll = act.pageScroll ?: return
+        val cardBottom = boundsIn(decor, card).bottom + scroll.scrollY
+        val viewport = act.pageHost.height
+        val maxScroll = (scroll.getChildAt(0).height - scroll.height).coerceAtLeast(0)
+        val wanted = (cardBottom - viewport + 28).coerceIn(0, maxScroll)
+        scroll.scrollTo(0, wanted)
+        idle()
+    }
+
     @Test
     fun renderCoreScreens() {
         val act = launch()
@@ -177,5 +203,40 @@ class ScreenshotRenderTest {
         dDecor.draw(c)
         c.restore()
         save(composed, "04b_add_edit_dialog.png")
+    }
+
+    /** v1.0.6 — ‘토·일 표시’ 스위치(기본 ON) · OFF 상태 전체(월~금 5요일, 4탭) 스크린샷. */
+    @Test
+    fun renderWeekendToggleScreens() {
+        val act = launch()
+        layoutFull(act)
+
+        // 05 토·일 ON 기본 상태 — 오늘 탭 · 상단 5탭(오늘·월·화·수~금·토·일·전체)
+        save(captureBitmap(act), "05_weekend_on_default_today_5tabs.png")
+
+        // 06 토·일 ON — 전체 탭 월~일 7요일
+        clickTag(act, "seg_4")
+        save(captureBitmap(act), "06_weekend_on_all_week_7days.png")
+
+        // 설정에 가기 전에 ‘오늘’ 탭으로 돌아가 둔다(OFF 로 바꿔도 ‘오늘’ 탭이 보이도록)
+        clickTag(act, "seg_0")
+
+        // 07 설정 화면 — 토·일 표시 스위치 ON(기본), 스위치 카드가 화면 안에 다 보이도록 스크롤
+        clickTag(act, "tab_settings")
+        scrollToWeekendCard(act)
+        save(captureBitmap(act), "07_settings_weekend_switch_on.png")
+
+        // 08 스위치 OFF 로 바꾼 설정 화면
+        clickTag(act, "switch_show_weekend")
+        scrollToWeekendCard(act)
+        save(captureBitmap(act), "08_settings_weekend_switch_off.png")
+
+        // 09 토·일 OFF — 시간표 탭 상단 4탭(오늘·월·화·수~금·전체)
+        clickTag(act, "tab_schedule")
+        save(captureBitmap(act), "09_weekend_off_today_4tabs.png")
+
+        // 10 토·일 OFF — 전체 탭 월~금 5요일만 꽉 차게 (요청 산출물)
+        clickTag(act, "seg_4")
+        save(captureBitmap(act), "10_weekend_off_all_week_mon_fri_5days.png")
     }
 }

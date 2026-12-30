@@ -94,6 +94,11 @@
     <string name="display_end">Jam selesai</string>
     <string name="err_time_range">Jam selesai minimal 2 jam setelah jam mulai</string>
     <string name="toast_display_changed">Rentang jam diubah</string>
+    <string name="section_weekend">Akhir pekan</string>
+    <string name="show_weekend_label">Tampilkan Sab·Min</string>
+    <string name="show_weekend_hint">Jika dimatikan, tab Sab·Min serta kolom Sabtu dan Minggu di Semua disembunyikan.</string>
+    <string name="toast_weekend_hidden">Akhir pekan disembunyikan</string>
+    <string name="toast_weekend_shown">Akhir pekan ditampilkan</string>
     <string name="section_categories">Nama kategori</string>
     <string name="categories_hint">Ketuk nama untuk mengubahnya. Warna tetap sama.</string>
     <string name="toast_category_renamed">Nama kategori diubah</string>

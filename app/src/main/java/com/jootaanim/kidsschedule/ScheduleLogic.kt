@@ -28,6 +28,10 @@ object ScheduleLogic {
     fun weekDates(monday: LocalDate): List<LocalDate> =
         (0..6).map { monday.plusDays(it.toLong()) }
 
+    /** 월요일부터 금요일까지 5일(주말 숨김 시 ‘전체’ 보기). */
+    fun weekdayDates(monday: LocalDate): List<LocalDate> =
+        (0..4).map { monday.plusDays(it.toLong()) }
+
     /** 표시 범위(분) 안의 30분 칸 수. */
     fun rowCount(dayStartMin: Int, dayEndMin: Int): Int {
         val span = (dayEndMin - dayStartMin).coerceAtLeast(ScheduleSettings.STEP_MIN)

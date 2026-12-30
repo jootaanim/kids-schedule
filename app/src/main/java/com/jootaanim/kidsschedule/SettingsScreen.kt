@@ -1,11 +1,13 @@
 package com.jootaanim.kidsschedule
 
+import android.content.res.ColorStateList
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.widget.SwitchCompat
 
 /** ‘설정’ 화면 — 아이 관리, 표시 범위, 카테고리 이름, 언어, 데이터, 정보. */
 internal fun MainActivity.buildSettingsScreen(): View {
@@ -29,6 +31,7 @@ internal fun MainActivity.buildSettingsScreen(): View {
 
     col.addView(buildKidsCard(), matchWrap().apply { topMargin = dp(12f) })
     col.addView(buildDisplayHoursCard(), matchWrap().apply { topMargin = dp(10f) })
+    col.addView(buildWeekendCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildCategoriesCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildLanguageCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildDataCard(), matchWrap().apply { topMargin = dp(10f) })
@@ -173,6 +176,45 @@ private fun MainActivity.timeRow(label: String, value: String, valueTag: String,
     )
     row.addView(smallPill(getString(R.string.btn_change), buttonTag, col(R.color.indigo)) { onClick() })
     return row
+}
+
+// ───────────────────────── 주말(토·일) 표시 ─────────────────────────
+
+/** ‘토·일 표시’ 스위치 — 기본 ON(보임). 끄면 상단 토·일 탭과 전체 탭의 토·일 열이 숨겨진다. */
+private fun MainActivity.buildWeekendCard(): View {
+    val card = sectionCard(getString(R.string.section_weekend), "settings_weekend_card")
+    val row = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        tag = "weekend_toggle_row"
+    }
+    row.addView(
+        styledText(getString(R.string.show_weekend_label), 14.5f, col(R.color.text_primary), bold = true).apply {
+            tag = "show_weekend_label"
+        },
+        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+    )
+    val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+    val toggle = SwitchCompat(this).apply {
+        isChecked = showWeekend
+        tag = "switch_show_weekend"
+        contentDescription = getString(R.string.show_weekend_label)
+        thumbTintList = ColorStateList(states, intArrayOf(col(R.color.white), col(R.color.white)))
+        trackTintList = ColorStateList(states, intArrayOf(col(R.color.indigo), col(R.color.fill_strong)))
+        setOnCheckedChangeListener { _, checked -> applyShowWeekend(checked) }
+    }
+    row.addView(
+        toggle,
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+    )
+    card.addView(row, matchWrap())
+    card.addView(
+        hintText(getString(R.string.show_weekend_hint), "show_weekend_hint").apply {
+            setPadding(0, dp(8f), 0, 0)
+        },
+        matchWrap(),
+    )
+    return card
 }
 
 // ───────────────────────── 카테고리 이름 ─────────────────────────

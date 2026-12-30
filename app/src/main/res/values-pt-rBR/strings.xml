@@ -94,6 +94,11 @@
     <string name="display_end">Hora de término</string>
     <string name="err_time_range">O término deve ser pelo menos 2 horas após o início</string>
     <string name="toast_display_changed">Faixa de horário alterada</string>
+    <string name="section_weekend">Fins de semana</string>
+    <string name="show_weekend_label">Mostrar sáb·dom</string>
+    <string name="show_weekend_hint">Se desligado, a aba Sáb·Dom e as colunas de sábado e domingo em Tudo ficam ocultas.</string>
+    <string name="toast_weekend_hidden">Fins de semana ocultos</string>
+    <string name="toast_weekend_shown">Fins de semana exibidos</string>
     <string name="section_categories">Nomes das categorias</string>
     <string name="categories_hint">Toque um nome para alterá-lo. As cores continuam iguais.</string>
     <string name="toast_category_renamed">Nome da categoria alterado</string>

@@ -94,6 +94,11 @@
     <string name="display_end">終了時刻</string>
     <string name="err_time_range">終了時刻は開始時刻の2時間以上後にしてください</string>
     <string name="toast_display_changed">表示時間帯を変更しました</string>
+    <string name="section_weekend">週末の表示</string>
+    <string name="show_weekend_label">土・日を表示</string>
+    <string name="show_weekend_hint">オフにすると、上部の土・日タブと全体タブから土・日が隠れます。</string>
+    <string name="toast_weekend_hidden">土・日を非表示にしました</string>
+    <string name="toast_weekend_shown">土・日を表示します</string>
     <string name="section_categories">カテゴリ名</string>
     <string name="categories_hint">名前を押して変更できます。色はそのままです。</string>
     <string name="toast_category_renamed">カテゴリ名を変更しました</string>

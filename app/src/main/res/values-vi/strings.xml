@@ -94,6 +94,11 @@
     <string name="display_end">Giờ kết thúc</string>
     <string name="err_time_range">Giờ kết thúc phải sau giờ bắt đầu ít nhất 2 giờ</string>
     <string name="toast_display_changed">Đã đổi khung giờ</string>
+    <string name="section_weekend">Cuối tuần</string>
+    <string name="show_weekend_label">Hiện T7·CN</string>
+    <string name="show_weekend_hint">Khi tắt, tab T7·CN và cột Thứ Bảy, Chủ Nhật trong Tất cả sẽ bị ẩn.</string>
+    <string name="toast_weekend_hidden">Đã ẩn cuối tuần</string>
+    <string name="toast_weekend_shown">Đã hiện cuối tuần</string>
     <string name="section_categories">Tên nhóm</string>
     <string name="categories_hint">Chạm vào tên để đổi. Màu giữ nguyên.</string>
     <string name="toast_category_renamed">Đã đổi tên nhóm</string>

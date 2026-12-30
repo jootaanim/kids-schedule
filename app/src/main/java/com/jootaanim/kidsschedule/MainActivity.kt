@@ -46,6 +46,9 @@ class MainActivity : AppCompatActivity() {
     internal var tab: Int = TAB_SCHEDULE
     internal var segment: Int = SEG_TODAY
 
+    /** 토·일(주말) 표시 — 기본값은 true(보임). 설정 스위치로 끄면 토·일 탭과 전체의 토·일 열이 숨겨진다. */
+    internal var showWeekend: Boolean = true
+
     /** 현재 보고 있는 주의 월요일. */
     internal var weekStart: LocalDate = ScheduleLogic.weekStart(AppClock.today())
 
@@ -83,6 +86,7 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         store = ScheduleStore(this)
         data = store.loadOrSeed(this)
+        showWeekend = store.showWeekend
 
         val today = AppClock.today()
         weekStart = ScheduleLogic.weekStart(today)
@@ -94,6 +98,8 @@ class MainActivity : AppCompatActivity() {
             }
             st.getStringArrayList("hidden")?.let { hiddenCategories.addAll(it) }
         }
+        // 토·일이 숨겨진 상태에서는 ‘토·일’ 탭이 없으므로 선택돼 있으면 ‘오늘’로 안전하게 옮긴다.
+        if (!showWeekend && segment == SEG_SAT_SUN) segment = SEG_TODAY
 
         setContentView(buildRoot())
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
@@ -134,7 +140,23 @@ class MainActivity : AppCompatActivity() {
         render()
     }
 
+    /** 지금 보이는 상단 세그먼트 탭(순서대로의 논리 인덱스). 토·일 숨김이면 4개. */
+    internal fun visibleSegments(): List<Int> =
+        if (showWeekend) listOf(SEG_TODAY, SEG_MON_TUE, SEG_WED_FRI, SEG_SAT_SUN, SEG_ALL)
+        else listOf(SEG_TODAY, SEG_MON_TUE, SEG_WED_FRI, SEG_ALL)
+
+    /** 토·일 표시를 켚다 끈다 — 끄면 상단 토·일 탭과 전체 탭의 토·일 열이 숨겨진다. */
+    internal fun applyShowWeekend(show: Boolean) {
+        if (showWeekend == show) return
+        showWeekend = show
+        store.showWeekend = show
+        if (!show && segment == SEG_SAT_SUN) segment = SEG_TODAY
+        toast(getString(if (show) R.string.toast_weekend_shown else R.string.toast_weekend_hidden))
+        render()
+    }
+
     internal fun selectSegment(index: Int) {
+        if (!showWeekend && index == SEG_SAT_SUN) return
         val next = index.coerceIn(0, SEG_ALL)
         val targetWeek = if (next == SEG_TODAY) ScheduleLogic.weekStart(AppClock.today()) else weekStart
         val weekChanged = targetWeek != weekStart
@@ -172,9 +194,10 @@ class MainActivity : AppCompatActivity() {
             SEG_MON_TUE -> listOf(mon, mon.plusDays(1))
             SEG_WED_FRI -> listOf(mon.plusDays(2), mon.plusDays(3), mon.plusDays(4))
             // ‘토·일’ 보기 — 그 주의 토요일·일요일 2일을 ‘월·화’와 같은 2요일 카드 한 장에 나란히.
-            SEG_SAT_SUN -> listOf(mon.plusDays(5), mon.plusDays(6))
-            // ‘전체’ 보기 — 월~일 7요일을 일정 유무와 관계없이 모두 보여 준다(한 카드에 나란히).
-            else -> ScheduleLogic.weekDates(mon)
+            // (토·일 숨김 상태에서는 이 탭이 없으므로 도달하지 않지만, 방어적으로 월~금을 보여 준다.)
+            SEG_SAT_SUN -> if (showWeekend) listOf(mon.plusDays(5), mon.plusDays(6)) else ScheduleLogic.weekdayDates(mon)
+            // ‘전체’ 보기 — 월~일 7요일(토·일 숨김 시 월~금 5요일)을 일정 유무와 관계없이 모두 보여 준다(한 카드에 나란히).
+            else -> if (showWeekend) ScheduleLogic.weekDates(mon) else ScheduleLogic.weekdayDates(mon)
         }
     }
 

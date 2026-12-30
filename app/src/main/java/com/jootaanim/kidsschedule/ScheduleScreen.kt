@@ -78,7 +78,7 @@ internal fun MainActivity.buildScheduleScreen(): View {
     rowB.addView(navBtn("›", "btn_next_week") { shiftWeek(1) })
     col.addView(rowB, matchWrap().apply { topMargin = dp(4f) })
 
-    // ── 3행: 세그먼트 탭 (오늘 / 월·화 / 수~금 / 토·일 / 전체) ──
+    // ── 3행: 세그먼트 탭 — 토·일 표시 ON: 오늘/월·화/수~금/토·일/전체(5개), OFF: 오늘/월·화/수~금/전체(4개) ──
     val segRow = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         // 글씨 크기가 탭마다 달라져도(자동 축소) 모두 같은 높이·같은 줄에 가지런히 놓이도록
@@ -86,22 +86,19 @@ internal fun MainActivity.buildScheduleScreen(): View {
         isBaselineAligned = false
         tag = "segment_row"
     }
-    val segRes = listOf(
-        R.string.seg_today, R.string.seg_mon_tue, R.string.seg_wed_fri,
-        R.string.seg_sat_sun, R.string.seg_all,
-    )
-    // 탭 5개가 360dp 폰 폭 한 줄에 들어가도록 글자가 길면 자동으로 글씨를 줄인다(줄바꿈·잘림 없음).
+    val segs = visibleSegments()
+    // 탭이 360dp 폰 폭 한 줄에 들어가도록 글자가 길면 자동으로 글씨를 줄인다(줄바꿈·잘림 없음).
     val segPresetPx = floatArrayOf(12.5f, 12f, 11.5f, 11f, 10.5f, 10f, 9.5f, 9f, 8.5f, 8f)
         .map { TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, it, resources.displayMetrics).toInt() }
         .toIntArray()
-    for ((i, res) in segRes.withIndex()) {
-        val selected = i == segment
+    for ((pos, seg) in segs.withIndex()) {
+        val selected = seg == segment
         val pill = pillButton(
-            text = getString(res),
+            text = segmentTitle(seg),
             textColor = col(if (selected) R.color.white else R.color.text_secondary),
             bg = col(if (selected) R.color.indigo else R.color.card),
             strokeColor = if (selected) 0 else col(R.color.card_stroke),
-            tag = "seg_$i",
+            tag = "seg_$seg",
             heightDp = 34f,
             radiusDp = 12f,
             sizeSp = 12.5f,
@@ -113,10 +110,10 @@ internal fun MainActivity.buildScheduleScreen(): View {
             ellipsize = null
             setAutoSizeTextTypeUniformWithPresetSizes(segPresetPx, TypedValue.COMPLEX_UNIT_PX)
         }
-        pill.setOnClickListener { selectSegment(i) }
+        pill.setOnClickListener { selectSegment(seg) }
         segRow.addView(
             pill,
-            LinearLayout.LayoutParams(0, dp(34f), 1f).apply { leftMargin = if (i == 0) 0 else dp(3f) },
+            LinearLayout.LayoutParams(0, dp(34f), 1f).apply { leftMargin = if (pos == 0) 0 else dp(3f) },
         )
     }
     col.addView(segRow, matchWrap().apply { topMargin = dp(8f) })
@@ -181,3 +178,14 @@ internal fun MainActivity.buildScheduleScreen(): View {
     )
     return col
 }
+
+/** 세그먼트(논리 인덱스)의 탭 라벨. */
+internal fun MainActivity.segmentTitle(seg: Int): String = getString(
+    when (seg) {
+        MainActivity.SEG_TODAY -> R.string.seg_today
+        MainActivity.SEG_MON_TUE -> R.string.seg_mon_tue
+        MainActivity.SEG_WED_FRI -> R.string.seg_wed_fri
+        MainActivity.SEG_SAT_SUN -> R.string.seg_sat_sun
+        else -> R.string.seg_all
+    }
+)

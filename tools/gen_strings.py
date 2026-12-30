@@ -12,7 +12,7 @@ RES = os.path.join(ROOT, "app", "src", "main", "res")
 # Google AdMob 배너 광고 단위 (초간단아이스케쥴 · banner_main, pub-4656291081553950)
 ADMOB_BANNER_UNIT_ID = "ca-app-pub-4656291081553950/7641733861"
 PRIVACY_URL = "https://jootaanim.github.io/kids-schedule/privacy-policy.html"
-VERSION_LABEL = "v1.0.5"
+VERSION_LABEL = "v1.0.6"
 
 LANGS = [
     ("values", 0),          # en (default)
@@ -142,6 +142,11 @@ k("display_start", "Start time", "시작 시각", "開始時刻", "開始時間"
 k("display_end", "End time", "종료 시각", "終了時刻", "結束時間", "Hora de fin", "Hora de término", "Endzeit", "Heure de fin", "Jam selesai", "Giờ kết thúc")
 k("err_time_range", "End time must be at least 2 hours after the start time", "종료 시각은 시작 시각보다 2시간 이상 늦어야 해요", "終了時刻は開始時刻の2時間以上後にしてください", "結束時間必須比開始時間晚至少 2 小時", "La hora de fin debe ser al menos 2 horas después del inicio", "O término deve ser pelo menos 2 horas após o início", "Die Endzeit muss mindestens 2 Stunden nach der Startzeit liegen", "L’heure de fin doit être au moins 2 heures après le début", "Jam selesai minimal 2 jam setelah jam mulai", "Giờ kết thúc phải sau giờ bắt đầu ít nhất 2 giờ")
 k("toast_display_changed", "Display hours changed", "표시 범위를 바꿨어요", "表示時間帯を変更しました", "已變更顯示範圍", "Horario visible cambiado", "Faixa de horário alterada", "Zeitraum geändert", "Plage horaire modifiée", "Rentang jam diubah", "Đã đổi khung giờ")
+k("section_weekend", "Weekends", "주말 표시", "週末の表示", "顯示週末", "Fines de semana", "Fins de semana", "Wochenenden", "Week-ends", "Akhir pekan", "Cuối tuần")
+k("show_weekend_label", "Show Sat·Sun", "토·일 표시", "土・日を表示", "顯示週六·日", "Mostrar sáb·dom", "Mostrar sáb·dom", "Sa·So anzeigen", "Afficher sam·dim", "Tampilkan Sab·Min", "Hiện T7·CN")
+k("show_weekend_hint", "When off, the Sat·Sun tab and Saturday·Sunday columns in All are hidden.", "끄면 상단 토·일 탭과 전체 탭에서 토·일이 숨겨집니다.", "オフにすると、上部の土・日タブと全体タブから土・日が隠れます。", "關閉後，上方的週六·日分頁與全部中的週六、週日會隱藏。", "Si se desactiva, se ocultan la pestaña Sáb·Dom y las columnas de sábado y domingo en Todo.", "Se desligado, a aba Sáb·Dom e as colunas de sábado e domingo em Tudo ficam ocultas.", "Wenn aus, werden der Sa·So-Tab und die Spalten Samstag und Sonntag in Alle ausgeblendet.", "Si désactivé, l’onglet Sam·Dim et les colonnes samedi et dimanche dans Tout sont masquées.", "Jika dimatikan, tab Sab·Min serta kolom Sabtu dan Minggu di Semua disembunyikan.", "Khi tắt, tab T7·CN và cột Thứ Bảy, Chủ Nhật trong Tất cả sẽ bị ẩn.")
+k("toast_weekend_hidden", "Weekends hidden", "토·일을 숨겼어요", "土・日を非表示にしました", "已隱藏週六·日", "Fines de semana ocultos", "Fins de semana ocultos", "Wochenenden ausgeblendet", "Week-ends masqués", "Akhir pekan disembunyikan", "Đã ẩn cuối tuần")
+k("toast_weekend_shown", "Weekends shown", "토·일을 표시해요", "土・日を表示します", "已顯示週六·日", "Fines de semana visibles", "Fins de semana exibidos", "Wochenenden eingeblendet", "Week-ends affichés", "Akhir pekan ditampilkan", "Đã hiện cuối tuần")
 k("section_categories", "Category names", "카테고리 이름", "カテゴリ名", "分類名稱", "Nombres de categorías", "Nomes das categorias", "Kategorienamen", "Noms des catégories", "Nama kategori", "Tên nhóm")
 k("categories_hint", "Tap a name to rename it. Colors stay the same.", "이름을 눌러 바꿀 수 있어요. 색상은 그대로예요.", "名前を押して変更できます。色はそのままです。", "點選名稱即可修改，顏色維持不變。", "Toca un nombre para cambiarlo. Los colores no cambian.", "Toque um nome para alterá-lo. As cores continuam iguais.", "Namen antippen zum Umbenennen. Farben bleiben gleich.", "Touchez un nom pour le modifier. Les couleurs restent identiques.", "Ketuk nama untuk mengubahnya. Warna tetap sama.", "Chạm vào tên để đổi. Màu giữ nguyên.")
 k("toast_category_renamed", "Category name changed", "카테고리 이름을 바꿨어요", "カテゴリ名を変更しました", "已變更分類名稱", "Categoría renombrada", "Nome da categoria alterado", "Kategorie umbenannt", "Catégorie renommée", "Nama kategori diubah", "Đã đổi tên nhóm")

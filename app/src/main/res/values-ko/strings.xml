@@ -94,6 +94,11 @@
     <string name="display_end">종료 시각</string>
     <string name="err_time_range">종료 시각은 시작 시각보다 2시간 이상 늦어야 해요</string>
     <string name="toast_display_changed">표시 범위를 바꿨어요</string>
+    <string name="section_weekend">주말 표시</string>
+    <string name="show_weekend_label">토·일 표시</string>
+    <string name="show_weekend_hint">끄면 상단 토·일 탭과 전체 탭에서 토·일이 숨겨집니다.</string>
+    <string name="toast_weekend_hidden">토·일을 숨겼어요</string>
+    <string name="toast_weekend_shown">토·일을 표시해요</string>
     <string name="section_categories">카테고리 이름</string>
     <string name="categories_hint">이름을 눌러 바꿀 수 있어요. 색상은 그대로예요.</string>
     <string name="toast_category_renamed">카테고리 이름을 바꿨어요</string>

@@ -3,7 +3,7 @@
 <resources>
     <string name="privacy_policy_url" translatable="false">https://jootaanim.github.io/kids-schedule/privacy-policy.html</string>
     <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/7641733861</string>
-    <string name="app_version_label" translatable="false">v1.0.5</string>
+    <string name="app_version_label" translatable="false">v1.0.6</string>
     <string name="app_name">Simple Kids Schedule</string>
     <string name="tab_schedule">Schedule</string>
     <string name="tab_settings">Settings</string>
@@ -97,6 +97,11 @@
     <string name="display_end">End time</string>
     <string name="err_time_range">End time must be at least 2 hours after the start time</string>
     <string name="toast_display_changed">Display hours changed</string>
+    <string name="section_weekend">Weekends</string>
+    <string name="show_weekend_label">Show Sat·Sun</string>
+    <string name="show_weekend_hint">When off, the Sat·Sun tab and Saturday·Sunday columns in All are hidden.</string>
+    <string name="toast_weekend_hidden">Weekends hidden</string>
+    <string name="toast_weekend_shown">Weekends shown</string>
     <string name="section_categories">Category names</string>
     <string name="categories_hint">Tap a name to rename it. Colors stay the same.</string>
     <string name="toast_category_renamed">Category name changed</string>

@@ -94,6 +94,11 @@
     <string name="display_end">Heure de fin</string>
     <string name="err_time_range">L’heure de fin doit être au moins 2 heures après le début</string>
     <string name="toast_display_changed">Plage horaire modifiée</string>
+    <string name="section_weekend">Week-ends</string>
+    <string name="show_weekend_label">Afficher sam·dim</string>
+    <string name="show_weekend_hint">Si désactivé, l’onglet Sam·Dim et les colonnes samedi et dimanche dans Tout sont masquées.</string>
+    <string name="toast_weekend_hidden">Week-ends masqués</string>
+    <string name="toast_weekend_shown">Week-ends affichés</string>
     <string name="section_categories">Noms des catégories</string>
     <string name="categories_hint">Touchez un nom pour le modifier. Les couleurs restent identiques.</string>
     <string name="toast_category_renamed">Catégorie renommée</string>

@@ -32,10 +32,18 @@ class ScheduleStore(context: Context) {
 
     fun hasSaved(): Boolean = prefs.contains(KEY_DATA)
 
+    /** 토·일(주말) 표시 설정 — 기본값은 켜짐(true: 토·일 보임). */
+    var showWeekend: Boolean
+        get() = prefs.getBoolean(KEY_SHOW_WEEKEND, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_SHOW_WEEKEND, value).commit()
+        }
+
     companion object {
         const val PREFS_NAME = "kids_schedule_prefs"
         const val KEY_DATA = "kids_schedule_data_v1"
         const val KEY_LANGUAGE = "app_language"
+        const val KEY_SHOW_WEEKEND = "show_weekend"
 
         fun encode(data: KidsScheduleData): String {
             val root = JSONObject()

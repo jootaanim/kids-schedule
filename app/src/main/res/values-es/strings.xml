@@ -94,6 +94,11 @@
     <string name="display_end">Hora de fin</string>
     <string name="err_time_range">La hora de fin debe ser al menos 2 horas después del inicio</string>
     <string name="toast_display_changed">Horario visible cambiado</string>
+    <string name="section_weekend">Fines de semana</string>
+    <string name="show_weekend_label">Mostrar sáb·dom</string>
+    <string name="show_weekend_hint">Si se desactiva, se ocultan la pestaña Sáb·Dom y las columnas de sábado y domingo en Todo.</string>
+    <string name="toast_weekend_hidden">Fines de semana ocultos</string>
+    <string name="toast_weekend_shown">Fines de semana visibles</string>
     <string name="section_categories">Nombres de categorías</string>
     <string name="categories_hint">Toca un nombre para cambiarlo. Los colores no cambian.</string>
     <string name="toast_category_renamed">Categoría renombrada</string>

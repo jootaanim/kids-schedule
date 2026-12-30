@@ -94,6 +94,11 @@
     <string name="display_end">Endzeit</string>
     <string name="err_time_range">Die Endzeit muss mindestens 2 Stunden nach der Startzeit liegen</string>
     <string name="toast_display_changed">Zeitraum geändert</string>
+    <string name="section_weekend">Wochenenden</string>
+    <string name="show_weekend_label">Sa·So anzeigen</string>
+    <string name="show_weekend_hint">Wenn aus, werden der Sa·So-Tab und die Spalten Samstag und Sonntag in Alle ausgeblendet.</string>
+    <string name="toast_weekend_hidden">Wochenenden ausgeblendet</string>
+    <string name="toast_weekend_shown">Wochenenden eingeblendet</string>
     <string name="section_categories">Kategorienamen</string>
     <string name="categories_hint">Namen antippen zum Umbenennen. Farben bleiben gleich.</string>
     <string name="toast_category_renamed">Kategorie umbenannt</string>

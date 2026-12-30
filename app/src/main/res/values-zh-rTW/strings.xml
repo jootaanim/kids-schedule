@@ -94,6 +94,11 @@
     <string name="display_end">結束時間</string>
     <string name="err_time_range">結束時間必須比開始時間晚至少 2 小時</string>
     <string name="toast_display_changed">已變更顯示範圍</string>
+    <string name="section_weekend">顯示週末</string>
+    <string name="show_weekend_label">顯示週六·日</string>
+    <string name="show_weekend_hint">關閉後，上方的週六·日分頁與全部中的週六、週日會隱藏。</string>
+    <string name="toast_weekend_hidden">已隱藏週六·日</string>
+    <string name="toast_weekend_shown">已顯示週六·日</string>
     <string name="section_categories">分類名稱</string>
     <string name="categories_hint">點選名稱即可修改，顏色維持不變。</string>
     <string name="toast_category_renamed">已變更分類名稱</string>
