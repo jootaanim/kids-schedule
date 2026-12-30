@@ -11,6 +11,7 @@
     <string name="seg_today">Hoje</string>
     <string name="seg_mon_tue">Seg·Ter</string>
     <string name="seg_wed_fri">Qua–Sex</string>
+    <string name="seg_sat_sun">Sáb·Dom</string>
     <string name="seg_all">Tudo</string>
     <string name="gutter_time">Hora</string>
     <string name="day_today_badge">Hoje</string>

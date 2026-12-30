@@ -171,12 +171,14 @@ class MainActivity : AppCompatActivity() {
             SEG_TODAY -> listOf(mon.plusDays((AppClock.today().dayOfWeek.value - 1).toLong()))
             SEG_MON_TUE -> listOf(mon, mon.plusDays(1))
             SEG_WED_FRI -> listOf(mon.plusDays(2), mon.plusDays(3), mon.plusDays(4))
+            // ‘토·일’ 보기 — 그 주의 토요일·일요일 2일을 ‘월·화’와 같은 2요일 카드 한 장에 나란히.
+            SEG_SAT_SUN -> listOf(mon.plusDays(5), mon.plusDays(6))
             // ‘전체’ 보기 — 월~일 7요일을 일정 유무와 관계없이 모두 보여 준다(한 카드에 나란히).
             else -> ScheduleLogic.weekDates(mon)
         }
     }
 
-    /** 카드(그리드) 하나에 들어갈 날짜 묶음 — 모든 보기(오늘·월·화·수~금·전체)를 카드 한 장으로 그린다. */
+    /** 카드(그리드) 하나에 들어갈 날짜 묶음 — 모든 보기(오늘·월·화·수~금·토·일·전체)를 카드 한 장으로 그린다. */
     internal fun gridDayGroups(): List<List<LocalDate>> = listOf(segmentDays())
 
     internal fun render() {
@@ -266,6 +268,7 @@ class MainActivity : AppCompatActivity() {
         SEG_TODAY -> getString(R.string.seg_today)
         SEG_MON_TUE -> getString(R.string.seg_mon_tue)
         SEG_WED_FRI -> getString(R.string.seg_wed_fri)
+        SEG_SAT_SUN -> getString(R.string.seg_sat_sun)
         else -> getString(R.string.seg_all)
     }
 
@@ -752,7 +755,8 @@ class MainActivity : AppCompatActivity() {
         const val SEG_TODAY = 0
         const val SEG_MON_TUE = 1
         const val SEG_WED_FRI = 2
-        const val SEG_ALL = 3
+        const val SEG_SAT_SUN = 3
+        const val SEG_ALL = 4
 
         /** 1분마다 현재 시간 줄 갱신 */
         const val TICK_MS = 60_000L

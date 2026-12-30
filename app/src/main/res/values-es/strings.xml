@@ -11,6 +11,7 @@
     <string name="seg_today">Hoy</string>
     <string name="seg_mon_tue">Lun·Mar</string>
     <string name="seg_wed_fri">Mié–Vie</string>
+    <string name="seg_sat_sun">Sáb·Dom</string>
     <string name="seg_all">Todo</string>
     <string name="gutter_time">Hora</string>
     <string name="day_today_badge">Hoy</string>

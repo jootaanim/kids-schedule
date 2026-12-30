@@ -11,6 +11,7 @@
     <string name="seg_today">오늘</string>
     <string name="seg_mon_tue">월·화</string>
     <string name="seg_wed_fri">수~금</string>
+    <string name="seg_sat_sun">토·일</string>
     <string name="seg_all">전체</string>
     <string name="gutter_time">시간</string>
     <string name="day_today_badge">오늘</string>

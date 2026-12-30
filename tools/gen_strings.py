@@ -12,7 +12,7 @@ RES = os.path.join(ROOT, "app", "src", "main", "res")
 # Google AdMob 배너 광고 단위 (초간단아이스케쥴 · banner_main, pub-4656291081553950)
 ADMOB_BANNER_UNIT_ID = "ca-app-pub-4656291081553950/7641733861"
 PRIVACY_URL = "https://jootaanim.github.io/kids-schedule/privacy-policy.html"
-VERSION_LABEL = "v1.0.0"
+VERSION_LABEL = "v1.0.5"
 
 LANGS = [
     ("values", 0),          # en (default)
@@ -49,6 +49,7 @@ k("btn_this_week", "This week", "이번 주", "今週", "本週", "Esta semana",
 k("seg_today", "Today", "오늘", "今日", "今天", "Hoy", "Hoje", "Heute", "Aujourd’hui", "Hari ini", "Hôm nay")
 k("seg_mon_tue", "Mon·Tue", "월·화", "月・火", "週一·週二", "Lun·Mar", "Seg·Ter", "Mo·Di", "Lun·Mar", "Sen·Sel", "T2·T3")
 k("seg_wed_fri", "Wed–Fri", "수~금", "水〜金", "週三~週五", "Mié–Vie", "Qua–Sex", "Mi–Fr", "Mer–Ven", "Rab–Jum", "T4–T6")
+k("seg_sat_sun", "Sat·Sun", "토·일", "土・日", "週六·日", "Sáb·Dom", "Sáb·Dom", "Sa·So", "Sam·Dim", "Sab·Min", "T7·CN")
 k("seg_all", "All", "전체", "全体", "全部", "Todo", "Tudo", "Alle", "Tout", "Semua", "Tất cả")
 k("gutter_time", "Time", "시간", "時間", "時間", "Hora", "Hora", "Zeit", "Heure", "Jam", "Giờ")
 k("day_today_badge", "Today", "오늘", "今日", "今天", "Hoy", "Hoje", "Heute", "Aujourd’hui", "Hari ini", "Hôm nay")

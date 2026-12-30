@@ -11,6 +11,7 @@
     <string name="seg_today">Hari ini</string>
     <string name="seg_mon_tue">Sen·Sel</string>
     <string name="seg_wed_fri">Rab–Jum</string>
+    <string name="seg_sat_sun">Sab·Min</string>
     <string name="seg_all">Semua</string>
     <string name="gutter_time">Jam</string>
     <string name="day_today_badge">Hari ini</string>

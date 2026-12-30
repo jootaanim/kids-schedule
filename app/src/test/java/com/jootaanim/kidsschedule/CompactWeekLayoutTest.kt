@@ -123,7 +123,7 @@ class CompactWeekLayoutTest {
     @Test
     fun allSegment_sevenDaysInSingleCard_withinPhoneWidth_equalColumns() {
         val act = launch()
-        clickTag(act, "seg_3")
+        clickTag(act, "seg_4")
         layoutAt(act)
 
         assertEquals("전체 보기는 카드 한 장", 1, act.grids.size)
@@ -164,7 +164,7 @@ class CompactWeekLayoutTest {
     @Test
     fun allSegment_blocksStayInsideTheirDayColumn_andTapMapsToDate() {
         val act = launch()
-        clickTag(act, "seg_3")
+        clickTag(act, "seg_4")
         layoutAt(act)
         val g = act.grids[0]
         val w = g.width.toFloat()
@@ -210,7 +210,7 @@ class CompactWeekLayoutTest {
     @Test
     fun allSegment_compactTextAutoFits_titlesAndTimesCompleteWithoutEllipsis() {
         val act = launch()
-        clickTag(act, "seg_3")
+        clickTag(act, "seg_4")
         layoutAt(act)
         val g = act.grids[0]
         val blocks = g.blocks(g.width.toFloat())
@@ -282,7 +282,7 @@ class CompactWeekLayoutTest {
     @Test
     fun allSegment_renderedPixels_blocksAndRedLineOnlyOnTodayColumn() {
         val act = launch()
-        clickTag(act, "seg_3")
+        clickTag(act, "seg_4")
         layoutAt(act)
         val g = act.grids[0]
         val w = g.width.toFloat()
@@ -327,7 +327,7 @@ class CompactWeekLayoutTest {
     @Config(sdk = [35], qualifiers = "ko-w412dp-h915dp-xxhdpi")
     fun allSegment_widerPhone412dp_alsoFitsSevenEqualColumns() {
         val act = launch()
-        clickTag(act, "seg_3")
+        clickTag(act, "seg_4")
         val w = (412 * density).toInt() // 1236px
         layoutAt(act, w, 2400)
         val g = act.grids[0]

@@ -11,6 +11,7 @@
     <string name="seg_today">今天</string>
     <string name="seg_mon_tue">週一·週二</string>
     <string name="seg_wed_fri">週三~週五</string>
+    <string name="seg_sat_sun">週六·日</string>
     <string name="seg_all">全部</string>
     <string name="gutter_time">時間</string>
     <string name="day_today_badge">今天</string>

@@ -152,7 +152,7 @@ class MainActivityTest {
         val texts = allTexts(act)
         assertTrue(texts.contains("초간단아이스케쥴"))
         assertEquals("12/28 ~ 1/3", textOf(act, "week_range"))
-        assertEquals(listOf("오늘", "월·화", "수~금", "전체"), (0..3).map { textOf(act, "seg_$it") })
+        assertEquals(listOf("오늘", "월·화", "수~금", "토·일", "전체"), (0..4).map { textOf(act, "seg_$it") })
         assertTrue(texts.contains("시간표"))
         assertTrue(texts.contains("설정"))
 
@@ -189,7 +189,15 @@ class MainActivityTest {
             act.grids[0].days,
         )
 
+        // 토·일 보기 — 그 주의 토요일(1/2)·일요일(1/3)이 카드 한 장에 나란히
         clickTag(act, "seg_3")
+        assertEquals(1, act.grids.size)
+        assertEquals(
+            listOf(LocalDate.parse("2027-01-02"), LocalDate.parse("2027-01-03")),
+            act.grids[0].days,
+        )
+
+        clickTag(act, "seg_4")
         // 전체 보기 — 일정 유무와 관계없이 월~일 7요일이 카드 한 장에 나란히
         assertEquals(1, act.grids.size)
         assertEquals(
@@ -293,8 +301,15 @@ class MainActivityTest {
             ),
             act.grids[0].days,
         )
-        // 같은 주 그대로 ‘전체’ 탭 → 1/4~1/10 7요일이 카드 한 장에
+        // 같은 주 그대로 ‘토·일’ 탭 → 1/9·1/10 이 카드 한 장에 나란히
         clickTag(act, "seg_3")
+        assertEquals(1, act.grids.size)
+        assertEquals(
+            listOf(LocalDate.parse("2027-01-09"), LocalDate.parse("2027-01-10")),
+            act.grids[0].days,
+        )
+        // 같은 주 그대로 ‘전체’ 탭 → 1/4~1/10 7요일이 카드 한 장에
+        clickTag(act, "seg_4")
         assertEquals(1, act.grids.size)
         assertEquals(7, act.grids[0].days.size)
         assertEquals(LocalDate.parse("2027-01-04"), act.grids[0].days.first())
@@ -311,6 +326,86 @@ class MainActivityTest {
         clickTag(act, "btn_prev_week")
         assertEquals("12/21 ~ 12/27", textOf(act, "week_range"))
         assertEquals(listOf(LocalDate.parse("2026-12-21")), act.grids[0].days)
+    }
+
+    @Test
+    fun satSunSegment_showsSaturdayAndSunday_weekNav_andRedLineOnSaturday() {
+        // 2027-01-02 토요일 15:45 (표시 범위 안)
+        AppClock.overrideNow = LocalDateTime.of(2027, 1, 2, 15, 45)
+        val act = launch()
+        clickTag(act, "seg_3")
+        assertEquals("토·일", textOf(act, "seg_3"))
+        assertEquals(1, act.grids.size)
+        assertEquals(
+            listOf(LocalDate.parse("2027-01-02"), LocalDate.parse("2027-01-03")),
+            act.grids[0].days,
+        )
+        layoutAt(act)
+        val g = act.grids[0]
+        val d = act.resources.displayMetrics.density
+        val groups = g.dayGroups(g.width.toFloat())
+        assertEquals(2, groups.size)
+        // 오늘이 토요일이면 토요일 칸 위에만 빨간 현재 시간 줄 (일요일 칸에는 없다)
+        val nl = g.nowLineGeometry()
+        assertNotNull(nl)
+        assertEquals(0, nl!!.dayIndex)
+        assertEquals(42f * d, nl.left, 0.01f)
+        assertEquals(groups[0].left, nl.left, 0.01f)
+        assertEquals(groups[0].right, nl.right, 0.01f)
+        assertTrue(groups[0].isToday)
+        assertFalse(groups[1].isToday)
+
+        // 다음 주 → 다음 주 토·일 (1/9·1/10), 오늘(1/2)이 없는 카드라 빨간 줄 없음
+        clickTag(act, "btn_next_week")
+        assertEquals("1/4 ~ 1/10", textOf(act, "week_range"))
+        assertEquals(
+            listOf(LocalDate.parse("2027-01-09"), LocalDate.parse("2027-01-10")),
+            act.grids[0].days,
+        )
+        layoutAt(act)
+        assertNull(act.grids[0].nowLineGeometry())
+
+        // 이전 주로 두 번 → 지난주 토·일 (12/26·12/27)
+        clickTag(act, "btn_prev_week")
+        clickTag(act, "btn_prev_week")
+        assertEquals("12/21 ~ 12/27", textOf(act, "week_range"))
+        assertEquals(
+            listOf(LocalDate.parse("2026-12-26"), LocalDate.parse("2026-12-27")),
+            act.grids[0].days,
+        )
+
+        // 이번 주 → 다시 이번 주 토·일 (1/2·1/3) 과 토요일 빨간 줄
+        clickTag(act, "btn_this_week")
+        assertEquals(
+            listOf(LocalDate.parse("2027-01-02"), LocalDate.parse("2027-01-03")),
+            act.grids[0].days,
+        )
+        layoutAt(act)
+        assertEquals(0, act.grids[0].nowLineGeometry()!!.dayIndex)
+    }
+
+    @Test
+    fun satSunSegment_sundayToday_redLineOnlyOnSundayColumn() {
+        // 2027-01-03 일요일 15:45
+        AppClock.overrideNow = LocalDateTime.of(2027, 1, 3, 15, 45)
+        val act = launch()
+        clickTag(act, "seg_3")
+        layoutAt(act)
+        val g = act.grids[0]
+        assertEquals(
+            listOf(LocalDate.parse("2027-01-02"), LocalDate.parse("2027-01-03")),
+            g.days,
+        )
+        val groups = g.dayGroups(g.width.toFloat())
+        val nl = g.nowLineGeometry()
+        assertNotNull(nl)
+        assertEquals(1, nl!!.dayIndex)
+        assertEquals(groups[1].left, nl.left, 0.01f)
+        assertEquals(groups[1].right, nl.right, 0.01f)
+        assertEquals(g.width.toFloat(), nl.right, 0.01f)
+        assertFalse(groups[0].isToday)
+        assertTrue(groups[1].isToday)
+        assertEquals(LocalDate.parse("2027-01-03"), g.todayDate)
     }
 
     @Test
@@ -371,8 +466,15 @@ class MainActivityTest {
         assertEquals(3, act.grids[0].days.size)
         assertNull(act.grids[0].nowLineGeometry())
 
-        // 전체 보기: 월~일 7요일 카드 하나 — 오늘(월, 첫 칸) 위에만 빨간 줄
+        // 토·일 보기: 오늘(월)이 없는 카드 하나(토·일) — 빨간 줄 없음
         clickTag(act, "seg_3")
+        layoutAt(act)
+        assertEquals(1, act.grids.size)
+        assertEquals(2, act.grids[0].days.size)
+        assertNull(act.grids[0].nowLineGeometry())
+
+        // 전체 보기: 월~일 7요일 카드 하나 — 오늘(월, 첫 칸) 위에만 빨간 줄
+        clickTag(act, "seg_4")
         layoutAt(act)
         assertEquals(1, act.grids.size)
         val gAll = act.grids[0]
@@ -594,7 +696,7 @@ class MainActivityTest {
     @Test
     fun shareCardRenderer_rendersAllSegments() {
         val act = launch()
-        for (seg in 0..3) {
+        for (seg in 0..4) {
             act.selectSegment(seg)
             val bmp = act.renderShareBitmap()
             assertEquals(1080, bmp.width)

@@ -11,6 +11,7 @@
     <string name="seg_today">Hôm nay</string>
     <string name="seg_mon_tue">T2·T3</string>
     <string name="seg_wed_fri">T4–T6</string>
+    <string name="seg_sat_sun">T7·CN</string>
     <string name="seg_all">Tất cả</string>
     <string name="gutter_time">Giờ</string>
     <string name="day_today_badge">Hôm nay</string>

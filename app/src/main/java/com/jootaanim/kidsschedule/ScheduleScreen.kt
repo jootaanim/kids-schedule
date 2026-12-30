@@ -1,5 +1,6 @@
 package com.jootaanim.kidsschedule
 
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -77,12 +78,22 @@ internal fun MainActivity.buildScheduleScreen(): View {
     rowB.addView(navBtn("›", "btn_next_week") { shiftWeek(1) })
     col.addView(rowB, matchWrap().apply { topMargin = dp(4f) })
 
-    // ── 3행: 세그먼트 탭 (오늘 / 월·화 / 수~금 / 전체) ──
+    // ── 3행: 세그먼트 탭 (오늘 / 월·화 / 수~금 / 토·일 / 전체) ──
     val segRow = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
+        // 글씨 크기가 탭마다 달라져도(자동 축소) 모두 같은 높이·같은 줄에 가지런히 놓이도록
+        // 기준선(베이스라인) 맞춤을 끈다.
+        isBaselineAligned = false
         tag = "segment_row"
     }
-    val segRes = listOf(R.string.seg_today, R.string.seg_mon_tue, R.string.seg_wed_fri, R.string.seg_all)
+    val segRes = listOf(
+        R.string.seg_today, R.string.seg_mon_tue, R.string.seg_wed_fri,
+        R.string.seg_sat_sun, R.string.seg_all,
+    )
+    // 탭 5개가 360dp 폰 폭 한 줄에 들어가도록 글자가 길면 자동으로 글씨를 줄인다(줄바꿈·잘림 없음).
+    val segPresetPx = floatArrayOf(12.5f, 12f, 11.5f, 11f, 10.5f, 10f, 9.5f, 9f, 8.5f, 8f)
+        .map { TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, it, resources.displayMetrics).toInt() }
+        .toIntArray()
     for ((i, res) in segRes.withIndex()) {
         val selected = i == segment
         val pill = pillButton(
@@ -94,12 +105,18 @@ internal fun MainActivity.buildScheduleScreen(): View {
             heightDp = 34f,
             radiusDp = 12f,
             sizeSp = 12.5f,
-            hPadDp = 4f,
-        )
+            hPadDp = 3f,
+        ).apply {
+            maxLines = 1
+            minLines = 1
+            setHorizontallyScrolling(false)
+            ellipsize = null
+            setAutoSizeTextTypeUniformWithPresetSizes(segPresetPx, TypedValue.COMPLEX_UNIT_PX)
+        }
         pill.setOnClickListener { selectSegment(i) }
         segRow.addView(
             pill,
-            LinearLayout.LayoutParams(0, dp(34f), 1f).apply { leftMargin = if (i == 0) 0 else dp(4f) },
+            LinearLayout.LayoutParams(0, dp(34f), 1f).apply { leftMargin = if (i == 0) 0 else dp(3f) },
         )
     }
     col.addView(segRow, matchWrap().apply { topMargin = dp(8f) })

@@ -181,7 +181,7 @@ class RedLineRenderTest {
         assertEquals("수~금 그리드에 빨강 없음", 0, countRed(bWedFri, 0, bWedFri.width, 0, bWedFri.height))
 
         // 전체 보기: 월~일 7요일 카드 하나 — 오늘(월, 첫 칸) 위에만 빨강
-        clickTag(act, "seg_3")
+        clickTag(act, "seg_4")
         layout(act)
         assertEquals(1, act.grids.size)
         val gAll = act.grids[0]

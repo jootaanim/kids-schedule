@@ -11,6 +11,7 @@
     <string name="seg_today">今日</string>
     <string name="seg_mon_tue">月・火</string>
     <string name="seg_wed_fri">水〜金</string>
+    <string name="seg_sat_sun">土・日</string>
     <string name="seg_all">全体</string>
     <string name="gutter_time">時間</string>
     <string name="day_today_badge">今日</string>

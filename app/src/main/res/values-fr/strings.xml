@@ -11,6 +11,7 @@
     <string name="seg_today">Aujourd’hui</string>
     <string name="seg_mon_tue">Lun·Mar</string>
     <string name="seg_wed_fri">Mer–Ven</string>
+    <string name="seg_sat_sun">Sam·Dim</string>
     <string name="seg_all">Tout</string>
     <string name="gutter_time">Heure</string>
     <string name="day_today_badge">Aujourd’hui</string>

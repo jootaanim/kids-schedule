@@ -135,7 +135,7 @@ class BrandingAndLocaleTest {
             assertTrue("app_name <= 30자 $tag", c.getString(R.string.app_name).length <= 30)
             for (id in listOf(
                 R.string.tab_schedule, R.string.tab_settings, R.string.seg_today, R.string.seg_mon_tue,
-                R.string.seg_wed_fri, R.string.seg_all, R.string.cat_school, R.string.cat_study,
+                R.string.seg_wed_fri, R.string.seg_sat_sun, R.string.seg_all, R.string.cat_school, R.string.cat_study,
                 R.string.cat_online, R.string.cat_sport, R.string.cat_other, R.string.local_only_notice,
                 R.string.admob_notice, R.string.editor_title_add, R.string.field_title,
                 R.string.share_action, R.string.schedule_hint, R.string.privacy_policy,
@@ -143,7 +143,7 @@ class BrandingAndLocaleTest {
                 assertTrue("non-blank $tag", c.getString(id).isNotBlank())
             }
             // 버전 라벨은 10개 언어 모두 같고, 번역되면 안 되는 값은 ko 와 달라야 한다
-            assertEquals("v1.0.4", c.getString(R.string.app_version_label))
+            assertEquals("v1.0.5", c.getString(R.string.app_version_label))
             if (tag != "en") {
                 assertFalse("tab_schedule translated $tag", c.getString(R.string.tab_schedule) == "Schedule")
                 assertFalse("tab_settings translated $tag", c.getString(R.string.tab_settings) == "Settings")

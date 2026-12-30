@@ -11,6 +11,7 @@
     <string name="seg_today">Heute</string>
     <string name="seg_mon_tue">Mo·Di</string>
     <string name="seg_wed_fri">Mi–Fr</string>
+    <string name="seg_sat_sun">Sa·So</string>
     <string name="seg_all">Alle</string>
     <string name="gutter_time">Zeit</string>
     <string name="day_today_badge">Heute</string>
