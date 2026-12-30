@@ -171,20 +171,13 @@ class MainActivity : AppCompatActivity() {
             SEG_TODAY -> listOf(mon.plusDays((AppClock.today().dayOfWeek.value - 1).toLong()))
             SEG_MON_TUE -> listOf(mon, mon.plusDays(1))
             SEG_WED_FRI -> listOf(mon.plusDays(2), mon.plusDays(3), mon.plusDays(4))
-            else -> {
-                val weekdays = (0..4).map { mon.plusDays(it.toLong()) }
-                // 주말은 일정이 있는 날만 ‘전체’ 보기에 덧붙인다.
-                val weekend = listOf(mon.plusDays(5), mon.plusDays(6)).filter { d -> data.events.any { it.occursOn(d) } }
-                weekdays + weekend
-            }
+            // ‘전체’ 보기 — 월~일 7요일을 일정 유무와 관계없이 모두 보여 준다(한 카드에 나란히).
+            else -> ScheduleLogic.weekDates(mon)
         }
     }
 
-    /** 카드(그리드) 하나에 들어갈 날짜 묶음 — 월·화 보기만 두 요일을 나란히 한 카드로 그린다. */
-    internal fun gridDayGroups(): List<List<LocalDate>> {
-        val days = segmentDays()
-        return if (segment == SEG_MON_TUE) listOf(days) else days.map { listOf(it) }
-    }
+    /** 카드(그리드) 하나에 들어갈 날짜 묶음 — 모든 보기(오늘·월·화·수~금·전체)를 카드 한 장으로 그린다. */
+    internal fun gridDayGroups(): List<List<LocalDate>> = listOf(segmentDays())
 
     internal fun render() {
         if (!::pageHost.isInitialized) return

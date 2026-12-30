@@ -177,22 +177,27 @@ class MainActivityTest {
         assertEquals(1, act.grids.size)
         assertEquals(listOf(LocalDate.parse("2026-12-28"), LocalDate.parse("2026-12-29")), act.grids[0].days)
 
+        // 수~금 보기 — 수·목·금 3요일이 카드 한 장에 나란히
         clickTag(act, "seg_2")
-        assertEquals(3, act.grids.size)
+        assertEquals(1, act.grids.size)
         assertEquals(
             listOf(
-                listOf(LocalDate.parse("2026-12-30")),
-                listOf(LocalDate.parse("2026-12-31")),
-                listOf(LocalDate.parse("2027-01-01")),
+                LocalDate.parse("2026-12-30"),
+                LocalDate.parse("2026-12-31"),
+                LocalDate.parse("2027-01-01"),
             ),
-            act.grids.map { it.days },
+            act.grids[0].days,
         )
 
         clickTag(act, "seg_3")
-        // 월~금 + 일정이 있는 토요일(샘플 태권도), 일요일은 일정이 없어 빠진다
-        assertEquals(6, act.grids.size)
-        assertEquals(LocalDate.parse("2026-12-28"), act.grids[0].days.single())
-        assertEquals(LocalDate.parse("2027-01-02"), act.grids[5].days.single())
+        // 전체 보기 — 일정 유무와 관계없이 월~일 7요일이 카드 한 장에 나란히
+        assertEquals(1, act.grids.size)
+        assertEquals(
+            (0..6).map { LocalDate.parse("2026-12-28").plusDays(it.toLong()) },
+            act.grids[0].days,
+        )
+        assertEquals(LocalDate.parse("2026-12-28"), act.grids[0].days.first())
+        assertEquals(LocalDate.parse("2027-01-03"), act.grids[0].days.last())
 
         clickTag(act, "seg_0")
         assertEquals(1, act.grids.size)
@@ -277,20 +282,24 @@ class MainActivityTest {
         assertEquals("1/4 ~ 1/10", textOf(act, "week_range"))
         assertEquals(listOf(LocalDate.parse("2027-01-04")), act.grids[0].days)
 
-        // 같은 주 그대로 ‘수~금’ 탭 → 1/6·1/7·1/8
+        // 같은 주 그대로 ‘수~금’ 탭 → 1/6·1/7·1/8 이 카드 한 장에 나란히
         clickTag(act, "seg_2")
+        assertEquals(1, act.grids.size)
         assertEquals(
             listOf(
-                listOf(LocalDate.parse("2027-01-06")),
-                listOf(LocalDate.parse("2027-01-07")),
-                listOf(LocalDate.parse("2027-01-08")),
+                LocalDate.parse("2027-01-06"),
+                LocalDate.parse("2027-01-07"),
+                LocalDate.parse("2027-01-08"),
             ),
-            act.grids.map { it.days },
+            act.grids[0].days,
         )
-        // 같은 주 그대로 ‘전체’ 탭 → 월~금이 1/4~1/8
+        // 같은 주 그대로 ‘전체’ 탭 → 1/4~1/10 7요일이 카드 한 장에
         clickTag(act, "seg_3")
-        assertEquals(LocalDate.parse("2027-01-04"), act.grids[0].days.single())
-        assertEquals(LocalDate.parse("2027-01-08"), act.grids[4].days.single())
+        assertEquals(1, act.grids.size)
+        assertEquals(7, act.grids[0].days.size)
+        assertEquals(LocalDate.parse("2027-01-04"), act.grids[0].days.first())
+        assertEquals(LocalDate.parse("2027-01-08"), act.grids[0].days[4])
+        assertEquals(LocalDate.parse("2027-01-10"), act.grids[0].days.last())
 
         // ‘오늘’ 탭을 누르면 이번 주(오늘 주)로 돌아온다
         clickTag(act, "seg_0")
@@ -355,17 +364,26 @@ class MainActivityTest {
         assertEquals(gutter, nl2.left, 0.01f)
         assertEquals(gutter + (w2 - gutter) / 2f, nl2.right, 0.01f)
 
-        // 수~금 보기: 오늘이 없으므로 어느 그리드에도 빨간 줄이 없다
+        // 수~금 보기: 오늘(월)이 없는 카드 하나(수·목·금) — 빨간 줄 없음
         clickTag(act, "seg_2")
         layoutAt(act)
-        assertEquals(3, act.grids.size)
-        assertTrue(act.grids.all { it.nowLineGeometry() == null })
+        assertEquals(1, act.grids.size)
+        assertEquals(3, act.grids[0].days.size)
+        assertNull(act.grids[0].nowLineGeometry())
 
-        // 전체 보기: 오늘 카드(첫 번째)에만 있다
+        // 전체 보기: 월~일 7요일 카드 하나 — 오늘(월, 첫 칸) 위에만 빨간 줄
         clickTag(act, "seg_3")
         layoutAt(act)
-        assertNotNull(act.grids[0].nowLineGeometry())
-        assertTrue(act.grids.drop(1).all { it.nowLineGeometry() == null })
+        assertEquals(1, act.grids.size)
+        val gAll = act.grids[0]
+        assertEquals(7, gAll.days.size)
+        val nlAll = gAll.nowLineGeometry()
+        assertNotNull(nlAll)
+        assertEquals(0, nlAll!!.dayIndex)
+        val allGroups = gAll.dayGroups(gAll.width.toFloat())
+        assertEquals(allGroups[0].left, nlAll.left, 0.01f)
+        assertEquals(allGroups[0].right, nlAll.right, 0.01f)
+        assertTrue("전체 보기 오늘 칸은 그리드 오른쪽 끝까지가 아니다", nlAll.right < gAll.width.toFloat())
 
         // 오늘 보기로 돌아와 1분 흐르면(16:15) 빨간 줄이 한 칸(30분) 내려간다
         clickTag(act, "seg_0")

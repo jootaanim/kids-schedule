@@ -3,7 +3,7 @@
 <resources>
     <string name="privacy_policy_url" translatable="false">https://jootaanim.github.io/kids-schedule/privacy-policy.html</string>
     <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/7641733861</string>
-    <string name="app_version_label" translatable="false">v1.0.3</string>
+    <string name="app_version_label" translatable="false">v1.0.4</string>
     <string name="app_name">Simple Kids Schedule</string>
     <string name="tab_schedule">Schedule</string>
     <string name="tab_settings">Settings</string>

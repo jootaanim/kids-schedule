@@ -95,6 +95,13 @@ object Formats {
         else -> AppLocale.get(R.string.time_slot_format, clock(startMin), clock(endMin))
     }
 
+    /** 컴팩트(전체 7요일) 블록용 짧은 시간 표기 — 시작 시각만(“1:00”). 위가 잘리면 “~3:30”. */
+    fun compactTimeLabel(startMin: Int, endMin: Int, clipTop: Boolean, clipBottom: Boolean): String = when {
+        clipTop && clipBottom -> ""
+        clipTop -> AppLocale.get(R.string.time_end_only, clock(endMin))
+        else -> clock(startMin)
+    }
+
     /** 승차/하차 안내 문구. 둘 다 없으면 null. */
     fun pickupDropoffLabel(pickupMin: Int?, dropoffMin: Int?): String? = when {
         pickupMin != null && dropoffMin != null ->

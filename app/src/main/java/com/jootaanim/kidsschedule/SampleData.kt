@@ -43,8 +43,8 @@ object SampleData {
             ev("e17", "c2", "study", math, weekdays = setOf(3), start = 17 * 60, end = 18 * 60 + 30),
             ev("e18", "c2", "sport", piano, weekdays = setOf(4), start = 15 * 60, end = 15 * 60 + 50),
             ev("e19", "c2", "sport", taekwondo, weekdays = setOf(5), start = 17 * 60, end = 18 * 60 + 30),
-            // 주말 예시 일정 하나(전체 보기에서 토·일 카드가 어떻게 보이는지 확인용)
-            ev("e20", "c1", "sport", taekwondo, weekdays = setOf(6), start = 10 * 60, end = 11 * 60 + 30),
+            // 주말 예시 일정 하나(전체 보기에서 토요일 칸이 채워져 보이도록 — 기본 표시 범위 13:00~21:30 안)
+            ev("e20", "c1", "sport", taekwondo, weekdays = setOf(6), start = 15 * 60, end = 16 * 60 + 30),
         )
         return KidsScheduleData(
             children = KidsScheduleData.defaultChildren(),

@@ -170,28 +170,33 @@ class RedLineRenderTest {
         // 화요일 그룹에는 빨간 점도 없다
         assertEquals(0, countRed(bmp, tueLeft, bmp.width, 0, bmp.height))
 
-        // 수~금 보기에는 오늘이 없어 빨강이 전혀 없다
+        // 수~금 보기: 오늘(월)이 없는 카드 하나(수·목·금) — 빨강이 전혀 없다
         clickTag(act, "seg_2")
         layout(act)
-        assertEquals(3, act.grids.size)
-        for (grid in act.grids) {
-            assertNull(grid.nowLineGeometry())
-            val b = renderGrid(grid)
-            assertEquals("수~금 그리드에 빨강 없음", 0, countRed(b, 0, b.width, 0, b.height))
-        }
+        assertEquals(1, act.grids.size)
+        val gWedFri = act.grids[0]
+        assertEquals(3, gWedFri.days.size)
+        assertNull(gWedFri.nowLineGeometry())
+        val bWedFri = renderGrid(gWedFri)
+        assertEquals("수~금 그리드에 빨강 없음", 0, countRed(bWedFri, 0, bWedFri.width, 0, bWedFri.height))
 
-        // 전체 보기: 오늘 카드에만 빨강
+        // 전체 보기: 월~일 7요일 카드 하나 — 오늘(월, 첫 칸) 위에만 빨강
         clickTag(act, "seg_3")
         layout(act)
-        val first = act.grids[0]
-        assertNotNull(first.nowLineGeometry())
-        val b0 = renderGrid(first)
-        assertTrue(countRed(b0, 0, b0.width, 0, b0.height) > 50)
-        for (other in act.grids.drop(1)) {
-            assertNull(other.nowLineGeometry())
-            val b = renderGrid(other)
-            assertEquals(0, countRed(b, 0, b.width, 0, b.height))
-        }
+        assertEquals(1, act.grids.size)
+        val gAll = act.grids[0]
+        assertEquals(7, gAll.days.size)
+        val nlAll = gAll.nowLineGeometry()
+        assertNotNull(nlAll)
+        assertEquals(0, nlAll!!.dayIndex)
+        val bAll = renderGrid(gAll)
+        val yAll = nlAll.y.roundToInt()
+        assertTrue(
+            countRed(bAll, nlAll.left.roundToInt(), nlAll.right.roundToInt(), yAll - 4 * d.toInt(), yAll + 4 * d.toInt()) > 50,
+        )
+        // 오늘 칸(월요일) 바깥 — 화~일 칸과 시간 거터 — 에는 빨강이 없다
+        assertEquals(0, countRed(bAll, 0, nlAll.left.roundToInt() - 1, 0, bAll.height))
+        assertEquals(0, countRed(bAll, nlAll.right.roundToInt() + 2, bAll.width, 0, bAll.height))
     }
 
     @Test

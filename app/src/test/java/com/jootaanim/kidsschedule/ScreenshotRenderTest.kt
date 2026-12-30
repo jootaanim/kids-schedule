@@ -26,8 +26,8 @@ import java.io.FileOutputStream
 import java.time.LocalDateTime
 
 /**
- * Robolectric API 35 · 1080×1920(xhdpi 아님 xxhdpi 360×640dp) 환경에서 핵심 화면 4장을 실제로 렌더해 PNG 로 저장한다.
- * 저장 위치: downloads/kids-schedule-store-v1.0.0/screenshots/
+ * Robolectric API 35 · 1080×1920(360×640dp, xxhdpi) 환경에서 핵심 화면을 실제로 렌더해 PNG 로 저장한다.
+ * 저장 위치: downloads/kids-schedule-store-v1.0.4/screenshots/ (SCREENSHOT_OUT_DIR 로 바꿀 수 있음)
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -42,7 +42,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/kids-schedule-store-v1.0.0/screenshots")
+                File("/workspace/downloads/kids-schedule-store-v1.0.4/screenshots")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )
@@ -133,7 +133,11 @@ class ScreenshotRenderTest {
         clickTag(act, "seg_1")
         save(captureBitmap(act), "02_montue.png")
 
-        // 03 전체 주간 보기
+        // 02b 수~금 나란히 보기 (3요일 한 화면)
+        clickTag(act, "seg_2")
+        save(captureBitmap(act), "02b_wed_fri.png")
+
+        // 03 전체 주간 보기 (월~일 7요일 한 화면 · 컴팩트)
         clickTag(act, "seg_3")
         save(captureBitmap(act), "03_all_week.png")
 

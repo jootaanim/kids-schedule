@@ -46,8 +46,10 @@ data class NowLineGeo(
  *
  * 한 뷰 안에 1개 이상의 요일(각 요일 아래 아이 컬럼들)을 그린다.
  *  - “오늘” 보기: 오늘 하루
- *  - “월·화” 보기: 월·화를 나란히(한 뷰)
- *  - “수~금”, “전체” 보기: 하루씩 카드로 세로로 쌓는다
+ *  - “월·화” 보기: 월·화 2일을 나란히(한 뷰)
+ *  - “수~금” 보기: 수·목·금 3일을 나란히(한 뷰, 가로 스크롤 없음)
+ *  - “전체” 보기: 월~일 7일을 나란히(한 뷰) — 좁은 폭에 맞춘 컴팩트 모드: 시간축 거터를 줄이고
+ *    글씨 크기를 자동 축소(제목 8.5→5.5sp)해 일정 내용이 잘리지 않도록 한다
  * 빈 칸을 누르면 [onSlotTap], 일정 블록을 누르면 [onEventTap] 이 호출된다.
  */
 class TimetableGridView @JvmOverloads constructor(
@@ -106,9 +108,12 @@ class TimetableGridView @JvmOverloads constructor(
     private val dayEndMin: Int get() = data?.settings?.dayEndMin ?: ScheduleSettings.DEFAULT_DAY_END
     private val rows: Int get() = ScheduleLogic.rowCount(dayStartMin, dayEndMin)
 
+    /** 전체(7요일) 보기 — 좁은 칸에 7일을 밀어 넣는 컴팩트 모드(거터 축소·글씨 자동 축소). */
+    internal val isCompactWeek: Boolean get() = days.size >= 5
+
     val gridTopPx: Float get() = dpf(DAY_HEADER_H + CHILD_HEADER_H)
     val rowHeightPx: Float get() = dpf(ROW_H)
-    val gutterWidthPx: Float get() = dpf(GUTTER_W)
+    val gutterWidthPx: Float get() = dpf(if (isCompactWeek) COMPACT_GUTTER_W else GUTTER_W)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
@@ -156,7 +161,7 @@ class TimetableGridView @JvmOverloads constructor(
         val rowH = rowHeightPx
         val start = dayStartMin
         val end = dayEndMin
-        val inset = dpf(BLOCK_INSET)
+        val inset = dpf(if (isCompactWeek) COMPACT_BLOCK_INSET else BLOCK_INSET)
         val out = ArrayList<BlockGeo>()
         for ((gi, g) in groups.withIndex()) {
             for ((ci, child) in d.children.withIndex()) {
@@ -332,20 +337,29 @@ class TimetableGridView @JvmOverloads constructor(
 
         // 6) 일정 블록
         val blockList = blocks(w)
-        for (b in blockList) drawBlock(canvas, b, d)
+        for (b in blockList) {
+            if (isCompactWeek) drawBlockCompact(canvas, b) else drawBlock(canvas, b, d)
+        }
 
         // 7) 헤더 글자 (요일 + 오늘 배지 + 날짜 / 아이 이름)
-        val dayFont = if (groups.size <= 2) dpf(11f) else dpf(9f)
-        val useShortWeekday = groups.size > 2
+        val compact = isCompactWeek
+        val dayFont = when {
+            groups.size <= 2 -> dpf(11f)
+            compact -> dpf(7.5f)
+            else -> dpf(9f)
+        }
+        // 3일(수~금)까지는 요일 전체 이름, 4일 이상(전체 7일)은 짧은 이름
+        val useShortWeekday = groups.size > 3
         for ((gi, g) in groups.withIndex()) {
             val fg = if (g.isToday) white else weekdayHeaderFg(g.date.dayOfWeek.value)
             val name = if (useShortWeekday) Formats.weekdayShort(g.date.dayOfWeek) else Formats.weekdayFull(g.date.dayOfWeek)
             val dateStr = Formats.md(g.date)
-            val badge = if (g.isToday) AppLocale.get(R.string.day_today_badge) else null
+            // 컴팩트(7일) 헤더는 오늘 배지가 들어갈 폭이 없어 배너 없이 인디고 배경으로 오늘을 표시한다.
+            val badge = if (g.isToday && !compact) AppLocale.get(R.string.day_today_badge) else null
             val namePaint = paintFor(dayFont, fg, true)
             val datePaint = paintFor(dayFont, fg, true)
             val badgeTextPaint = paintFor(dpf(8.5f), indigo, true)
-            val gap = dpf(3.5f)
+            val gap = dpf(if (compact) 1.5f else 3.5f)
             val nameW = namePaint.measureText(name)
             val dateW = datePaint.measureText(dateStr)
             val badgePadH = dpf(5f)
@@ -353,13 +367,14 @@ class TimetableGridView @JvmOverloads constructor(
             val badgeW = if (badge != null) badgeTextW + badgePadH * 2 else 0f
             val badgeH = dpf(14f)
             var total = nameW + gap + dateW + if (badge != null) gap + badgeW else 0f
-            val maxW = g.right - g.left - dpf(6f)
+            val maxW = g.right - g.left - dpf(if (compact) 1f else 6f)
             val drawBadge = badge != null && total <= maxW
             if (!drawBadge && badge != null) total = nameW + gap + dateW
             if (total > maxW) {
-                // 아주 좁은 칸이면 날짜만이라도 들어가게 글자 크기를 줄인다.
-                namePaint.textSize = dayFont * 0.85f
-                datePaint.textSize = dayFont * 0.85f
+                // 좁은 칸이면 요일·날짜 글자를 비율에 맞춰 줄여 칸 안에 넣는다.
+                val scale = (maxW / total).coerceIn(0.55f, 1f)
+                namePaint.textSize = dayFont * scale
+                datePaint.textSize = dayFont * scale
                 total = namePaint.measureText(name) + gap + datePaint.measureText(dateStr)
             }
             var x = g.left + ((g.right - g.left) - total) / 2f
@@ -379,13 +394,21 @@ class TimetableGridView @JvmOverloads constructor(
         }
 
         // 거터 헤더 “시간”
-        val gutterPaint = paintFor(dpf(9.5f), textSecondary, true)
+        val gutterPaint = paintFor(dpf(if (compact) 6.5f else 9.5f), textSecondary, true)
         gutterPaint.textAlign = Paint.Align.CENTER
         val gBase = gridTop / 2f - (gutterPaint.ascent() + gutterPaint.descent()) / 2f
         canvas.drawText(AppLocale.get(R.string.gutter_time), gutter / 2f, gBase, gutterPaint)
 
         // 아이 컬럼 헤더(아바타 색 점 + 이름)
-        val nameSize = if (childRects.firstOrNull()?.let { it.size } ?: 2 >= 4) dpf(9.5f) else dpf(10.5f)
+        val childCount = d.children.size
+        val nameSize = when {
+            compact -> dpf(7f)
+            childCount >= 4 -> dpf(9.5f)
+            else -> dpf(10.5f)
+        }
+        val dotR = dpf(if (compact) 2.5f else 3f)
+        val dotGap = dpf(if (compact) 1.5f else 3f)
+        val childHeaderPad = dpf(if (compact) 1.5f else 4f)
         for ((gi, g) in groups.withIndex()) {
             val nameColor = if (g.isToday) indigo else textSecondary
             for ((ci, child) in d.children.withIndex()) {
@@ -393,30 +416,33 @@ class TimetableGridView @JvmOverloads constructor(
                 val c = childRects[gi][ci]
                 val p = paintFor(nameSize, nameColor, true)
                 val label = childDisplayName(context, d, child)
-                val dotR = dpf(3f)
                 val textW = p.measureText(label)
-                val total = dotR * 2 + dpf(3f) + textW
-                val maxW = c.right - c.left - dpf(4f)
-                val scale = if (total > maxW && total > 0f) (maxW / total).coerceIn(0.6f, 1f) else 1f
+                val total = dotR * 2 + dotGap + textW
+                val maxW = c.right - c.left - childHeaderPad
+                val scale = if (total > maxW && total > 0f) (maxW / total).coerceIn(0.55f, 1f) else 1f
                 val startX = c.left + ((c.right - c.left) - total * scale) / 2f
                 val cy = dayHeaderH + childHeaderH / 2f
                 canvas.drawCircle(startX + dotR * scale, cy, dotR * scale, fillPaint.apply { color = avatarColor(child.colorIndex) })
                 canvas.drawText(
                     label,
-                    startX + (dotR * 2 + dpf(3f)) * scale,
+                    startX + (dotR * 2 + dotGap) * scale,
                     cy - (p.ascent() + p.descent()) / 2f,
                     if (scale < 1f) paintFor(nameSize * scale, nameColor, true) else p,
                 )
             }
         }
 
-        // 시간 거터 라벨(30분 칸마다)
-        val slotPaintBold = paintFor(dpf(8.2f), textPrimary, true).apply { textAlign = Paint.Align.CENTER }
-        val slotPaintLight = paintFor(dpf(8.2f), textFaint, false).apply { textAlign = Paint.Align.CENTER }
+        // 시간 거터 라벨 — 일반 보기는 30분 칸마다 “1:00~1:30”, 컴팩트는 칸 시작 시각만(“1:00”).
+        val slotSize = dpf(if (compact) 6.5f else 8.2f)
+        val slotPaintBold = paintFor(slotSize, textPrimary, true).apply { textAlign = Paint.Align.CENTER }
+        val slotPaintLight = paintFor(slotSize, textFaint, false).apply { textAlign = Paint.Align.CENTER }
         for (r in 0 until n) {
             val s = dayStartMin + r * 30
-            val e = s + 30
-            val label = AppLocale.get(R.string.time_slot_format, Formats.clock(s), Formats.clock(e))
+            val label = if (compact) {
+                Formats.clock(s)
+            } else {
+                AppLocale.get(R.string.time_slot_format, Formats.clock(s), Formats.clock(s + 30))
+            }
             val p = if (r % 2 == 0) slotPaintBold else slotPaintLight
             val cy = gridTop + r * rowH + rowH / 2f
             canvas.drawText(label, gutter / 2f, cy - (p.ascent() + p.descent()) / 2f, p)
@@ -425,8 +451,8 @@ class TimetableGridView @JvmOverloads constructor(
         // 8) 현재 시간 빨간 가로줄 + 왼쪽 끝 빨간 점
         nowLineGeometry()?.let { nl ->
             val lineH = dpf(NOW_LINE_H)
-            val dotR = dpf(NOW_DOT_R)
-            val cx = nl.left + dpf(6f)
+            val dotR = dpf(if (compact) 2.5f else NOW_DOT_R)
+            val cx = nl.left + dpf(if (compact) 4f else 6f)
             canvas.drawRect(cx, nl.y - lineH / 2f, nl.right, nl.y + lineH / 2f, fillPaint.apply { color = red })
             canvas.drawCircle(cx, nl.y, dotR, fillPaint.apply { color = red })
         }
@@ -525,6 +551,75 @@ class TimetableGridView @JvmOverloads constructor(
     private fun withAlpha(color: Int, alpha: Float): Int {
         val a = (Color.alpha(color) * alpha).toInt().coerceIn(0, 255)
         return (a shl 24) or (color and 0x00FFFFFF)
+    }
+
+    // ───────────────────────── 컴팩트(전체 7요일) 블록 ─────────────────────────
+
+    private val compactMeasurePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    private fun measureCompact(text: String, sp: Float, bold: Boolean): Float {
+        compactMeasurePaint.textSize = dpf(sp)
+        compactMeasurePaint.typeface = if (bold) boldFace else regularFace
+        return compactMeasurePaint.measureText(text)
+    }
+
+    /** 컴팩트 블록 하나의 글자 배치(자동 축소·줄바꿈 결과). */
+    internal fun compactLayoutFor(b: BlockGeo): CompactBlockLayout {
+        val padH = dpf(COMPACT_BLOCK_PAD)
+        val innerW = b.rect.width() - padH * 2
+        val innerH = b.rect.height() - dpf(0.5f)
+        return CompactBlockText.layout(
+            title = b.event.title,
+            timeLabel = Formats.compactTimeLabel(b.event.startMin, b.event.endMin, b.clipTop, b.clipBottom),
+            subLabel = Formats.pickupDropoffLabel(b.event.pickupMin, b.event.dropoffMin),
+            innerW = innerW,
+            innerH = innerH,
+            pxPerSp = density,
+            measure = { text, sp, bold -> measureCompact(text, sp, bold) },
+        )
+    }
+
+    private fun drawBlockCompact(canvas: Canvas, b: BlockGeo) {
+        val r = b.rect
+        val bg = col(categoryBgRes(b.event.categoryId))
+        val fg = col(categoryFgRes(b.event.categoryId))
+        val line = col(categoryLineRes(b.event.categoryId))
+        val radius = dpf(COMPACT_BLOCK_RADIUS)
+        fillPaint.color = bg
+        canvas.drawRoundRect(r, radius, radius, fillPaint)
+        linePaint.color = line
+        linePaint.strokeWidth = dpf(0.8f)
+        canvas.drawRoundRect(r, radius, radius, linePaint)
+
+        val padH = dpf(COMPACT_BLOCK_PAD)
+        val innerW = r.width() - padH * 2
+        val innerH = r.height() - dpf(0.5f)
+        if (innerW <= 0f || innerH <= 0f) return
+        val layout = compactLayoutFor(b)
+        if (layout.titleLines.isEmpty()) return
+
+        val titlePaint = paintFor(dpf(layout.titleSp), fg, true).apply { textAlign = Paint.Align.CENTER }
+        val timePaint = paintFor(dpf(layout.timeSp), withAlpha(fg, 0.88f), false).apply { textAlign = Paint.Align.CENTER }
+        val subPaint = paintFor(dpf(layout.subSp), withAlpha(fg, 0.95f), false).apply { textAlign = Paint.Align.CENTER }
+
+        val titleLineH = titlePaint.textSize * CompactBlockText.TITLE_LINE_FACTOR
+        val timeLineH = timePaint.textSize * CompactBlockText.TIME_LINE_FACTOR
+        val subLineH = subPaint.textSize * CompactBlockText.SUB_LINE_FACTOR
+        val total = layout.titleLines.size * titleLineH + layout.timeLines.size * timeLineH + layout.subLines.size * subLineH
+        var y = r.top + dpf(0.25f) + ((innerH - total) / 2f).coerceAtLeast(0f)
+        val cx = (r.left + r.right) / 2f
+        for (lineText in layout.titleLines) {
+            canvas.drawText(lineText, cx, y + titleLineH / 2f - (titlePaint.ascent() + titlePaint.descent()) / 2f, titlePaint)
+            y += titleLineH
+        }
+        for (lineText in layout.timeLines) {
+            canvas.drawText(lineText, cx, y + timeLineH / 2f - (timePaint.ascent() + timePaint.descent()) / 2f, timePaint)
+            y += timeLineH
+        }
+        for (lineText in layout.subLines) {
+            canvas.drawText(lineText, cx, y + subLineH / 2f - (subPaint.ascent() + subPaint.descent()) / 2f, subPaint)
+            y += subLineH
+        }
     }
 
     /** 글자 폭에 맞춰 문자 단위로 줄을 나누고, 마지막 줄은 넘치면 …로 자른다. */
@@ -650,5 +745,11 @@ class TimetableGridView @JvmOverloads constructor(
         const val BLOCK_INSET = 1.5f
         const val NOW_LINE_H = 2f
         const val NOW_DOT_R = 4f
+
+        /** 컴팩트(전체 7요일) 모드 — 360dp 폭에서 7열이 가로 스크롤 없이 들어가도록 거터·여백을 줄인다. */
+        const val COMPACT_GUTTER_W = 24f
+        const val COMPACT_BLOCK_INSET = 0.5f
+        const val COMPACT_BLOCK_PAD = 0.25f
+        const val COMPACT_BLOCK_RADIUS = 4f
     }
 }
