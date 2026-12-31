@@ -126,6 +126,7 @@ fun Context.pillButton(
     setPadding(dp(hPadDp), 0, dp(hPadDp), 0)
 }
 
+/** 팔레트 키 → 배경/글자/선 색상. 기본 카테고리 id 도 그대로 팔레트 키로 쓴다. */
 fun categoryBgRes(id: String): Int = when (id) {
     "school" -> R.color.cat_school_bg
     "study" -> R.color.cat_study_bg
@@ -149,6 +150,16 @@ fun categoryLineRes(id: String): Int = when (id) {
     "sport" -> R.color.cat_sport_line
     else -> R.color.cat_other_line
 }
+
+/** 카테고리 id(기본 또는 커스텀) → 실제 색상(커스텀은 저장한 팔레트 색 키로 매핑). */
+fun categoryBgRes(data: KidsScheduleData, categoryId: String): Int =
+    categoryBgRes(data.settings.category(categoryId).paletteKey)
+
+fun categoryFgRes(data: KidsScheduleData, categoryId: String): Int =
+    categoryFgRes(data.settings.category(categoryId).paletteKey)
+
+fun categoryLineRes(data: KidsScheduleData, categoryId: String): Int =
+    categoryLineRes(data.settings.category(categoryId).paletteKey)
 
 fun categoryDefaultNameRes(id: String): Int = when (id) {
     "school" -> R.string.cat_school

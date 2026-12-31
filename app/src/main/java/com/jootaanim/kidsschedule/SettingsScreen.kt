@@ -217,12 +217,13 @@ private fun MainActivity.buildWeekendCard(): View {
     return card
 }
 
-// ───────────────────────── 카테고리 이름 ─────────────────────────
+// ───────────────────────── 카테고리(이름 변경·추가·삭제) ─────────────────────────
 
 private fun MainActivity.buildCategoriesCard(): View {
     val card = sectionCard(getString(R.string.section_categories), "settings_categories_card")
     card.addView(hintText(getString(R.string.categories_hint)))
-    for (id in CATEGORY_IDS) {
+    for (cat in data.settings.categories) {
+        val id = cat.id
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -230,11 +231,11 @@ private fun MainActivity.buildCategoriesCard(): View {
             tag = "cat_row_$id"
         }
         val sw = View(this).apply {
-            background = rounded(col(categoryBgRes(id)), 4f, 1f, col(categoryLineRes(id)))
+            background = rounded(col(categoryBgRes(data, id)), 4f, 1f, col(categoryLineRes(data, id)))
         }
         row.addView(sw, LinearLayout.LayoutParams(dp(14f), dp(14f)))
         row.addView(
-            styledText(categoryDisplayName(this, data, id), 14.5f, col(categoryFgRes(id)), bold = true).apply {
+            styledText(categoryDisplayName(this, data, id), 14.5f, col(categoryFgRes(data, id)), bold = true).apply {
                 tag = "cat_name_$id"
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
@@ -242,7 +243,7 @@ private fun MainActivity.buildCategoriesCard(): View {
             },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
         )
-        if (data.settings.category(id).customName != null) {
+        if (!cat.isCustom && cat.customName != null) {
             row.addView(
                 smallPill(getString(R.string.btn_default), "btn_default_cat_$id", col(R.color.text_secondary)) {
                     saveData(ScheduleMutations.renameCategory(data, id, ""))
@@ -257,8 +258,30 @@ private fun MainActivity.buildCategoriesCard(): View {
         row.addView(smallPill(getString(R.string.child_rename), "btn_rename_cat_$id", col(R.color.indigo)) {
             requestRenameCategory(id)
         })
+        if (cat.isCustom) {
+            row.addView(
+                smallPill(getString(R.string.btn_delete), "btn_delete_cat_$id", col(R.color.red_now)) {
+                    requestDeleteCategory(cat)
+                },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    leftMargin = dp(4f)
+                },
+            )
+        }
         card.addView(row, matchWrap())
     }
+    val add = pillButton(
+        text = getString(R.string.btn_add_category_full),
+        textColor = col(R.color.indigo),
+        bg = col(R.color.indigo_soft),
+        strokeColor = col(R.color.indigo_border),
+        tag = "btn_add_category",
+        heightDp = 36f,
+        radiusDp = 11f,
+        sizeSp = 13f,
+    )
+    add.setOnClickListener { showAddCategoryDialog { render() } }
+    card.addView(add, matchWrap().apply { topMargin = dp(12f) })
     return card
 }
 

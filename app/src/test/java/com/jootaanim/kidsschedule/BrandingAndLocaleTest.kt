@@ -141,11 +141,15 @@ class BrandingAndLocaleTest {
                 R.string.share_action, R.string.schedule_hint, R.string.privacy_policy,
                 R.string.section_weekend, R.string.show_weekend_label, R.string.show_weekend_hint,
                 R.string.toast_weekend_hidden, R.string.toast_weekend_shown,
+                R.string.section_categories, R.string.categories_hint, R.string.btn_add_category,
+                R.string.btn_add_category_full, R.string.dialog_add_category_title, R.string.cat_name_hint,
+                R.string.err_category_required, R.string.err_category_duplicate, R.string.toast_category_added,
+                R.string.toast_category_deleted, R.string.dialog_delete_category_title,
             )) {
                 assertTrue("non-blank $tag", c.getString(id).isNotBlank())
             }
             // 버전 라벨은 10개 언어 모두 같고, 번역되면 안 되는 값은 ko 와 달라야 한다
-            assertEquals("v1.0.6", c.getString(R.string.app_version_label))
+            assertEquals("v1.0.7", c.getString(R.string.app_version_label))
             if (tag != "en") {
                 assertFalse("tab_schedule translated $tag", c.getString(R.string.tab_schedule) == "Schedule")
                 assertFalse("tab_settings translated $tag", c.getString(R.string.tab_settings) == "Settings")
@@ -157,6 +161,29 @@ class BrandingAndLocaleTest {
         }
         assertEquals("첫째", ko.resources.getStringArray(R.array.default_child_names)[0])
         assertEquals("Kid 1", localized("en").resources.getStringArray(R.array.default_child_names)[0])
+    }
+
+    @Test
+    fun newCategoryStrings_allTenLocales_formattedAndNonBlank() {
+        for (tag in locales) {
+            val c = localized(tag)
+            assertTrue("limit $tag", c.getString(R.string.err_category_limit, 20).contains("20"))
+            val msg = c.getString(R.string.dialog_delete_category_msg, "Ballet", "Other")
+            assertTrue("delete msg name $tag", msg.contains("Ballet"))
+            assertTrue("delete msg target $tag", msg.contains("Other"))
+            for (id in listOf(
+                R.string.btn_add_category, R.string.btn_add_category_full, R.string.dialog_add_category_title,
+                R.string.cat_name_hint, R.string.err_category_required, R.string.err_category_duplicate,
+                R.string.toast_category_added, R.string.toast_category_deleted,
+                R.string.dialog_delete_category_title, R.string.section_categories, R.string.categories_hint,
+            )) {
+                assertTrue("non-blank $tag", c.getString(id).isNotBlank())
+            }
+            if (tag != "ko") {
+                assertFalse("btn_add_category translated $tag", c.getString(R.string.btn_add_category) == "+ 추가")
+                assertFalse("dialog_add_category_title translated $tag", c.getString(R.string.dialog_add_category_title) == "새 카테고리")
+            }
+        }
     }
 
     @Test

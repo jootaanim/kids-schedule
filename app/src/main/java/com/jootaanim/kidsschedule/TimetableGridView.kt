@@ -479,9 +479,9 @@ class TimetableGridView @JvmOverloads constructor(
 
     private fun drawBlock(canvas: Canvas, b: BlockGeo, d: KidsScheduleData) {
         val r = b.rect
-        val bg = col(categoryBgRes(b.event.categoryId))
-        val fg = col(categoryFgRes(b.event.categoryId))
-        val line = col(categoryLineRes(b.event.categoryId))
+        val bg = col(categoryBgRes(d, b.event.categoryId))
+        val fg = col(categoryFgRes(d, b.event.categoryId))
+        val line = col(categoryLineRes(d, b.event.categoryId))
         val radius = dpf(BLOCK_RADIUS)
         fillPaint.color = bg
         canvas.drawRoundRect(r, radius, radius, fillPaint)
@@ -581,9 +581,10 @@ class TimetableGridView @JvmOverloads constructor(
 
     private fun drawBlockCompact(canvas: Canvas, b: BlockGeo) {
         val r = b.rect
-        val bg = col(categoryBgRes(b.event.categoryId))
-        val fg = col(categoryFgRes(b.event.categoryId))
-        val line = col(categoryLineRes(b.event.categoryId))
+        val d = data ?: return
+        val bg = col(categoryBgRes(d, b.event.categoryId))
+        val fg = col(categoryFgRes(d, b.event.categoryId))
+        val line = col(categoryLineRes(d, b.event.categoryId))
         val radius = dpf(COMPACT_BLOCK_RADIUS)
         fillPaint.color = bg
         canvas.drawRoundRect(r, radius, radius, fillPaint)

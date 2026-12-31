@@ -111,6 +111,72 @@ class ScheduleStoreTest {
     }
 
     @Test
+    fun saveLoad_roundTripsCustomCategoriesWithColor() {
+        val store = ScheduleStore(ctx)
+        // 기본 샘플 + 사용자가 추가한 커스텀 카테고리 2개(색 포함)와 커스텀 카테고리 일정
+        var data = SampleData.build(ctx)
+        data = ScheduleMutations.addCategory(data, "피아노 학원", "online", emptyList())!!
+        data = ScheduleMutations.addCategory(data, "발레", "sport", listOf("피아노 학원"))!!
+        data = ScheduleMutations.upsertEvent(
+            data,
+            ScheduleEvent(
+                id = "e_custom", childId = "c1", categoryId = "custom_1", title = "피아노 교실",
+                weekdays = setOf(1, 3), startMin = 17 * 60, endMin = 18 * 60, memo = "악보 챙기기",
+            ),
+        )
+        store.save(data)
+
+        val loaded = store.loadOrSeed(ctx)
+        assertEquals(data.settings.categories, loaded.settings.categories)
+        assertEquals(7, loaded.settings.categories.size)
+        assertEquals(CATEGORY_IDS, loaded.settings.categories.take(5).map { it.id })
+        val piano = loaded.settings.category("custom_1")
+        assertEquals("피아노 학원", piano.customName)
+        assertEquals("online", piano.colorKey)
+        assertTrue(piano.isCustom)
+        assertEquals("sport", loaded.settings.category("custom_2").colorKey)
+        assertEquals("custom_1", loaded.events.first { it.id == "e_custom" }.categoryId)
+        // 저장된 JSON 에 color 가 들어 있다
+        val raw = ctx.getSharedPreferences(ScheduleStore.PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(ScheduleStore.KEY_DATA, "")!!
+        assertTrue(raw.contains("\"color\":\"online\""))
+    }
+
+    @Test
+    fun decode_legacyJsonWithoutColorField_keepsDefaults() {
+        // v1.0.6 이전 저장본: cats 에 id·name 만 있고 color 필드가 없다
+        val json = """{"v":1,"children":[{"id":"c1","name":null,"color":0}],"events":[],"settings":{"dayStart":780,"dayEnd":1290,"cats":[{"id":"school","name":null},{"id":"study","name":"학원"},{"id":"online","name":null},{"id":"sport","name":null},{"id":"other","name":null}]}}"""
+        val data = ScheduleStore.decode(json)
+        assertEquals(CATEGORY_IDS, data.settings.categories.map { it.id })
+        assertEquals("학원", data.settings.category("study").customName)
+        assertTrue(data.settings.categories.none { it.isCustom })
+        data.settings.categories.forEach { assertNull(it.colorKey) }
+        assertEquals("study", data.settings.category("study").paletteKey)
+    }
+
+    @Test
+    fun decode_customCategories_appendedAfterDefaultsAndInvalidOnesSkipped() {
+        val json = """{"v":1,"children":[],"events":[],"settings":{"dayStart":780,"dayEnd":1290,"cats":[""" +
+            """{"id":"custom_1","name":" 피아노 ","color":"online"},""" +
+            """{"id":"study","name":"영어학원","color":null},""" +
+            """{"id":"custom_2","name":"   ","color":"sport"},""" +
+            """{"id":"custom_1","name":"중복","color":"school"},""" +
+            """{"id":"custom_3","name":"발레","color":"neon"},""" +
+            """{"id":"","name":"빈 아이디","color":"school"}]}}"""
+        val data = ScheduleStore.decode(json)
+        // 기본 5종이 항상 앞에 고정 순서로 — 저장된 이름·색만 반영
+        assertEquals(CATEGORY_IDS, data.settings.categories.take(5).map { it.id })
+        assertEquals("영어학원", data.settings.category("study").customName)
+        assertNull(data.settings.category("study").colorKey)
+        // 커스텀은 유효한 것만 추가 순서대로, 잘못된 색은 other 로
+        assertEquals(listOf("custom_1", "custom_3"), data.settings.categories.drop(5).map { it.id })
+        assertEquals("피아노", data.settings.category("custom_1").customName)
+        assertEquals("online", data.settings.category("custom_1").colorKey)
+        assertEquals("발레", data.settings.category("custom_3").customName)
+        assertEquals("other", data.settings.category("custom_3").colorKey)
+    }
+
+    @Test
     fun clear_removesSavedData_butNotLanguagePreference() {
         val store = ScheduleStore(ctx)
         store.loadOrSeed(ctx)

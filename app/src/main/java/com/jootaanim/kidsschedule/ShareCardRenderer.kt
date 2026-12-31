@@ -62,8 +62,8 @@ object ShareCardRenderer {
             gridHeightsDp.add(g.measuredHeight / d)
         }
 
-        // 2) 범례 높이 계산(가로로 접어 내려가며 최대 2줄).
-        val legendItems = CATEGORY_IDS.map { id -> id to categoryDisplayName(ctx, data, id) }
+        // 2) 범례 높이 계산(가로로 접어 내려가며 최대 2줄). 기본 5종 + 사용자가 추가한 카테고리.
+        val legendItems = data.settings.categories.map { c -> c.id to categoryDisplayName(ctx, data, c.id) }
         val legendPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = 9.5f * d
             typeface = Typeface.create("sans-serif", Typeface.NORMAL)
@@ -113,12 +113,12 @@ object ShareCardRenderer {
             var x = PAD_DP * d
             for (item in line) {
                 val (id, name) = item
-                swatchPaint.color = ctx.col(categoryBgRes(id))
+                swatchPaint.color = ctx.col(categoryBgRes(data, id))
                 canvas.drawRoundRect(
                     RectF(x, ly + (12f * d - swatch) / 2f, x + swatch, ly + (12f * d + swatch) / 2f),
                     2f * d, 2f * d, swatchPaint,
                 )
-                legendPaint.color = ctx.col(categoryFgRes(id))
+                legendPaint.color = ctx.col(categoryFgRes(data, id))
                 val base = ly + 12f * d / 2f - (legendPaint.ascent() + legendPaint.descent()) / 2f
                 canvas.drawText(name, x + swatch + 3f * d, base, legendPaint)
                 x += swatch + 3f * d + legendPaint.measureText(name) + itemGap

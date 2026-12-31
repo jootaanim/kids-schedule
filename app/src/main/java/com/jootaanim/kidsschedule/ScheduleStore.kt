@@ -82,6 +82,7 @@ class ScheduleStore(context: Context) {
                     cats.put(JSONObject().apply {
                         put("id", c.id)
                         put("name", c.customName ?: JSONObject.NULL)
+                        put("color", c.colorKey ?: JSONObject.NULL)
                     })
                 }
                 put("cats", cats)
@@ -126,17 +127,40 @@ class ScheduleStore(context: Context) {
                 )
             }
             val sObj = root.optJSONObject("settings") ?: JSONObject()
-            val cats = ArrayList<Category>()
+            val savedCats = ArrayList<Category>()
             sObj.optJSONArray("cats")?.let { arr ->
                 for (i in 0 until arr.length()) {
                     val o = arr.getJSONObject(i)
-                    cats.add(Category(id = o.getString("id"), customName = o.optStringOrNull("name")))
+                    val id = o.optString("id", "").trim()
+                    if (id.isEmpty()) continue
+                    savedCats.add(
+                        Category(
+                            id = id,
+                            customName = o.optStringOrNull("name"),
+                            colorKey = o.optStringOrNull("color")?.takeIf { it in CATEGORY_PALETTE_KEYS },
+                        )
+                    )
                 }
             }
+            // 기본 5종은 항상 고정 순서로 앞에 둔다(이름만 저장값 유지, 색은 기본색 고정).
+            val defaults = CATEGORY_IDS.map { id ->
+                val saved = savedCats.firstOrNull { it.id == id }
+                Category(id = id, customName = saved?.customName, colorKey = null)
+            }
+            // 사용자가 추가한 커스텀 카테고리는 뒤에 추가 순서대로. 이름이 빈 것은 버리고 개수 제한을 지킨다.
+            val customs = savedCats
+                .filter { it.id !in CATEGORY_IDS }
+                .distinctBy { it.id }
+                .mapNotNull { c ->
+                    val name = c.customName?.trim()?.take(ScheduleSettings.CATEGORY_NAME_MAX)
+                    if (name.isNullOrEmpty()) null
+                    else c.copy(customName = name, colorKey = c.colorKey ?: "other")
+                }
+                .take((ScheduleSettings.MAX_CATEGORIES - CATEGORY_IDS.size).coerceAtLeast(0))
             val settings = ScheduleSettings(
                 dayStartMin = sObj.optInt("dayStart", ScheduleSettings.DEFAULT_DAY_START),
                 dayEndMin = sObj.optInt("dayEnd", ScheduleSettings.DEFAULT_DAY_END),
-                categories = CATEGORY_IDS.map { id -> cats.firstOrNull { it.id == id } ?: Category(id) },
+                categories = defaults + customs,
             )
             return KidsScheduleData(
                 children = if (children.isEmpty()) KidsScheduleData.defaultChildren() else children,

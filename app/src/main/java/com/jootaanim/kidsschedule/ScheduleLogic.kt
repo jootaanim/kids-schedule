@@ -3,6 +3,7 @@ package com.jootaanim.kidsschedule
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
+import java.util.Locale
 
 /** 한 아이 컬럼 안에서 겹치는 일정을 나눠 놓은 결과. */
 data class PlacedEvent(
@@ -204,13 +205,85 @@ object ScheduleMutations {
     }
 
     fun renameCategory(data: KidsScheduleData, categoryId: String, name: String): KidsScheduleData {
-        val trimmed = name.trim().take(20)
+        val trimmed = normalizeCategoryName(name)
         return data.copy(
             settings = data.settings.copy(
                 categories = data.settings.categories.map {
                     if (it.id == categoryId) it.copy(customName = trimmed.ifEmpty { null }) else it
                 }
             )
+        )
+    }
+
+    /** 카테고리 이름 정리 — 앞뒤 공백 제거, 연속 공백 하나로, 최대 길이로 제한. */
+    fun normalizeCategoryName(raw: String): String =
+        raw.trim().replace(Regex("\\s+"), " ").take(ScheduleSettings.CATEGORY_NAME_MAX)
+
+    /** 새 카테고리 이름 검사 결과. */
+    enum class CategoryNameError { EMPTY_NAME, DUPLICATE_NAME, LIMIT_REACHED }
+
+    /**
+     * 새 카테고리 이름 검사.
+     * @param existingNames 화면에 보이는 기존 카테고리 이름(기본 카테고리의 언어별 이름 포함 — 호출하는 쪽에서 넘긴다).
+     */
+    fun checkNewCategory(
+        data: KidsScheduleData,
+        rawName: String,
+        existingNames: Collection<String> = emptyList(),
+    ): CategoryNameError? {
+        val name = normalizeCategoryName(rawName)
+        if (name.isEmpty()) return CategoryNameError.EMPTY_NAME
+        if (data.settings.categories.size >= ScheduleSettings.MAX_CATEGORIES) return CategoryNameError.LIMIT_REACHED
+        val normalized = name.lowercase(Locale.ROOT)
+        val allNames = existingNames + data.settings.categories.mapNotNull { it.customName }
+        if (allNames.any { normalizeCategoryName(it).lowercase(Locale.ROOT) == normalized }) {
+            return CategoryNameError.DUPLICATE_NAME
+        }
+        return null
+    }
+
+    /** 다음 커스텀 카테고리 id — 아직 쓰지 않는 가장 작은 `custom_N`. */
+    fun nextCategoryId(data: KidsScheduleData): String {
+        val used = data.settings.categories.map { it.id }.toSet()
+        var n = 1
+        while ("custom_$n" in used) n++
+        return "custom_$n"
+    }
+
+    /**
+     * 새 커스텀 카테고리 추가(이름 + 팔레트 색). 빈 이름·중복·개수 초과면 null.
+     * 기본 5종은 그대로 두고 뒤에 추가한다.
+     */
+    fun addCategory(
+        data: KidsScheduleData,
+        rawName: String,
+        colorKey: String,
+        existingNames: Collection<String> = emptyList(),
+    ): KidsScheduleData? {
+        if (checkNewCategory(data, rawName, existingNames) != null) return null
+        val name = normalizeCategoryName(rawName)
+        val paletteKey = colorKey.takeIf { it in CATEGORY_PALETTE_KEYS } ?: "other"
+        val category = Category(id = nextCategoryId(data), customName = name, colorKey = paletteKey)
+        return data.copy(settings = data.settings.copy(categories = data.settings.categories + category))
+    }
+
+    /**
+     * 커스텀 카테고리 삭제 — 그 카테고리의 일정은 기본 '기타 일정'(other)으로 옮긴다.
+     * 기본 5종은 삭제할 수 없고, 없는 id 는 아무것도 바꾸지 않는다.
+     */
+    fun deleteCategory(
+        data: KidsScheduleData,
+        categoryId: String,
+        reassignTo: String = "other",
+    ): KidsScheduleData {
+        val target = data.settings.categories.firstOrNull { it.id == categoryId } ?: return data
+        if (!target.isCustom) return data
+        val to = if (reassignTo != categoryId && data.settings.categories.any { it.id == reassignTo }) {
+            reassignTo
+        } else if (categoryId != "other") "other" else "school"
+        return data.copy(
+            events = data.events.map { if (it.categoryId == categoryId) it.copy(categoryId = to) else it },
+            settings = data.settings.copy(categories = data.settings.categories.filterNot { it.id == categoryId }),
         )
     }
 

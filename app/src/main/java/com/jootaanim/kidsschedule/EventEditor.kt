@@ -32,7 +32,7 @@ internal fun MainActivity.showEventEditor(
     var childId = existing?.childId?.takeIf { id -> data.children.any { it.id == id } }
         ?: prefillChildId?.takeIf { id -> data.children.any { it.id == id } }
         ?: data.children.first().id
-    var categoryId = existing?.categoryId?.takeIf { it in CATEGORY_IDS } ?: "school"
+    var categoryId = existing?.categoryId?.takeIf { id -> data.settings.categories.any { it.id == id } } ?: "school"
     var weekly = existing?.isWeekly ?: true
     var oneOffDate = existing?.oneOffDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         ?: prefillDate ?: AppClock.today()
@@ -92,24 +92,50 @@ internal fun MainActivity.showEventEditor(
     }
     box.addView(childRow, matchWrap())
 
-    // ── 카테고리 선택(5종 색상) ──
+    // ── 카테고리 선택(기본 5종 + 사용자가 추가한 카테고리 + ‘+ 추가’) ──
     box.addView(labelText(R.string.field_category))
     val catRow = FlowLayout(this, 6f, 6f)
     val catChips = ArrayList<Pair<TextView, String>>()
-    for (id in CATEGORY_IDS) {
-        val chip = pillButton(
-            text = categoryDisplayName(this, data, id),
-            textColor = col(R.color.text_secondary),
-            bg = col(R.color.fill),
-            tag = "edit_cat_$id",
+    fun rebuildCategoryChips() {
+        catRow.removeAllViews()
+        catChips.clear()
+        for (cat in data.settings.categories) {
+            val id = cat.id
+            val chip = pillButton(
+                text = categoryDisplayName(this, data, id),
+                textColor = col(R.color.text_secondary),
+                bg = col(R.color.fill),
+                tag = "edit_cat_$id",
+                heightDp = 36f,
+                radiusDp = 11f,
+                sizeSp = 13f,
+            )
+            chip.setOnClickListener { categoryId = id; refreshUi() }
+            catChips.add(chip to id)
+            catRow.addView(chip)
+        }
+        val addChip = pillButton(
+            text = getString(R.string.btn_add_category),
+            textColor = col(R.color.indigo),
+            bg = col(R.color.indigo_soft),
+            strokeColor = col(R.color.indigo_border),
+            tag = "edit_cat_add",
             heightDp = 36f,
             radiusDp = 11f,
             sizeSp = 13f,
         )
-        chip.setOnClickListener { categoryId = id; refreshUi() }
-        catChips.add(chip to id)
-        catRow.addView(chip)
+        addChip.setOnClickListener {
+            showAddCategoryDialog { newId ->
+                categoryId = newId
+                rebuildCategoryChips()
+                refreshUi()
+                // 편집기 뒤의 시간표·범례도 새 카테고리를 바로 반영한다.
+                render()
+            }
+        }
+        catRow.addView(addChip)
     }
+    rebuildCategoryChips()
     box.addView(catRow, matchWrap())
 
     // ── 반복 ──
@@ -267,8 +293,8 @@ internal fun MainActivity.showEventEditor(
         }
         for ((chip, id) in catChips) {
             val sel = id == categoryId
-            chip.setTextColor(col(if (sel) categoryFgRes(id) else R.color.text_secondary))
-            chip.background = if (sel) rounded(col(categoryBgRes(id)), 11f, 1.2f, col(categoryLineRes(id))) else rounded(col(R.color.fill), 11f)
+            chip.setTextColor(col(if (sel) categoryFgRes(data, id) else R.color.text_secondary))
+            chip.background = if (sel) rounded(col(categoryBgRes(data, id)), 11f, 1.2f, col(categoryLineRes(data, id))) else rounded(col(R.color.fill), 11f)
         }
         for ((chip, sel) in listOf(chipWeekly to weekly, chipOnce to !weekly)) {
             chip.setTextColor(col(if (sel) R.color.indigo else R.color.text_secondary))

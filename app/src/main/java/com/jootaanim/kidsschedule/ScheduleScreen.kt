@@ -137,9 +137,10 @@ internal fun MainActivity.buildScheduleScreen(): View {
         col.addView(grid, matchWrap().apply { topMargin = if (gi == 0) dp(10f) else dp(8f) })
     }
 
-    // ── 5행: 범례(탭하면 카테고리 표시·숨김) ──
+    // ── 5행: 범례(탭하면 카테고리 표시·숨김) — 기본 5종 + 사용자가 추가한 카테고리 ──
     val legend = FlowLayout(this, 10f, 4f).apply { tag = "legend" }
-    for (id in CATEGORY_IDS) {
+    for (cat in d.settings.categories) {
+        val id = cat.id
         val isHidden = id in hidden
         val name = categoryDisplayName(this, d, id)
         val item = LinearLayout(this).apply {
@@ -153,7 +154,7 @@ internal fun MainActivity.buildScheduleScreen(): View {
             setOnClickListener { toggleCategory(id) }
         }
         val sw = View(this).apply {
-            background = rounded(col(categoryBgRes(id)), 3f, 1f, col(categoryLineRes(id)))
+            background = rounded(col(categoryBgRes(d, id)), 3f, 1f, col(categoryLineRes(d, id)))
             tag = "legend_swatch_$id"
         }
         item.addView(sw, LinearLayout.LayoutParams(dp(10f), dp(10f)))

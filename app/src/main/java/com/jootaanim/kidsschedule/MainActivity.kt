@@ -519,16 +519,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     internal fun requestRenameCategory(categoryId: String) {
-        val custom = data.settings.category(categoryId).customName
+        val cat = data.settings.category(categoryId)
+        val custom = cat.customName
         val hasCustom = custom != null
         val builder = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.dialog_rename_cat_title)
             .setNegativeButton(R.string.btn_cancel, null)
             .setPositiveButton(R.string.btn_save, null)
-        if (hasCustom) builder.setNeutralButton(R.string.btn_default, null)
+        // 기본 카테고리만 ‘기본값’으로 되돌릴 수 있다(커스텀 카테고리는 이름이 필수).
+        if (hasCustom && !cat.isCustom) builder.setNeutralButton(R.string.btn_default, null)
         val input = android.widget.EditText(this).apply {
             setText(custom ?: "")
-            hint = getString(categoryDisplayNameResForHint(categoryId))
+            hint = if (cat.isCustom) categoryDisplayName(this@MainActivity, data, categoryId)
+            else getString(categoryDefaultNameRes(categoryId))
             setSingleLine(true)
             tag = "dialog_cat_name_input"
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
@@ -545,12 +548,28 @@ class MainActivity : AppCompatActivity() {
         val dialog = builder.create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                saveData(ScheduleMutations.renameCategory(data, categoryId, input.text.toString()))
+                val trimmed = ScheduleMutations.normalizeCategoryName(input.text.toString())
+                if (trimmed.isEmpty()) {
+                    if (cat.isCustom) {
+                        toast(getString(R.string.err_category_required))
+                        return@setOnClickListener
+                    }
+                    saveData(ScheduleMutations.renameCategory(data, categoryId, ""))
+                    toast(getString(R.string.toast_category_renamed))
+                    dialog.dismiss()
+                    render()
+                    return@setOnClickListener
+                }
+                if (isDuplicateCategoryName(trimmed, exceptId = categoryId)) {
+                    toast(getString(R.string.err_category_duplicate))
+                    return@setOnClickListener
+                }
+                saveData(ScheduleMutations.renameCategory(data, categoryId, trimmed))
                 toast(getString(R.string.toast_category_renamed))
                 dialog.dismiss()
                 render()
             }
-            if (hasCustom) {
+            if (hasCustom && !cat.isCustom) {
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
                     saveData(ScheduleMutations.renameCategory(data, categoryId, ""))
                     toast(getString(R.string.toast_category_renamed))
@@ -562,7 +581,32 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    private fun categoryDisplayNameResForHint(categoryId: String): Int = categoryDefaultNameRes(categoryId)
+    /** 같은 이름의 다른 카테고리가 있는지(대소문자·공백 정리 후 비교). */
+    internal fun isDuplicateCategoryName(name: String, exceptId: String? = null): Boolean {
+        val target = ScheduleMutations.normalizeCategoryName(name).lowercase(Locale.ROOT)
+        if (target.isEmpty()) return false
+        return data.settings.categories.any { cat ->
+            cat.id != exceptId &&
+                ScheduleMutations.normalizeCategoryName(categoryDisplayName(this, data, cat.id)).lowercase(Locale.ROOT) == target
+        }
+    }
+
+    /** 커스텀 카테고리 삭제 — 그 카테고리의 일정은 기본 ‘기타 일정’으로 옮긴다. 기본 5종은 삭제하지 않는다. */
+    internal fun requestDeleteCategory(category: Category) {
+        if (!category.isCustom) return
+        val name = categoryDisplayName(this, data, category.id)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_delete_category_title)
+            .setMessage(getString(R.string.dialog_delete_category_msg, name, getString(R.string.cat_other)))
+            .setPositiveButton(R.string.btn_delete) { _, _ ->
+                saveData(ScheduleMutations.deleteCategory(data, category.id))
+                hiddenCategories.remove(category.id)
+                toast(getString(R.string.toast_category_deleted))
+                render()
+            }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
+    }
 
     internal fun confirmReseedSample() {
         MaterialAlertDialogBuilder(this)
@@ -583,6 +627,7 @@ class MainActivity : AppCompatActivity() {
             .setMessage(R.string.dialog_reset_msg)
             .setPositiveButton(R.string.btn_reset) { _, _ ->
                 data = KidsScheduleData()
+                hiddenCategories.clear()
                 saveData(data)
                 toast(getString(R.string.toast_reset_done))
                 render()
