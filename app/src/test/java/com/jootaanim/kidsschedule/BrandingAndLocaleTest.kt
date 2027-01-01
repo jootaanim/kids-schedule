@@ -149,7 +149,7 @@ class BrandingAndLocaleTest {
                 assertTrue("non-blank $tag", c.getString(id).isNotBlank())
             }
             // 버전 라벨은 10개 언어 모두 같고, 번역되면 안 되는 값은 ko 와 달라야 한다
-            assertEquals("v1.0.8", c.getString(R.string.app_version_label))
+            assertEquals("v1.0.9", c.getString(R.string.app_version_label))
             if (tag != "en") {
                 assertFalse("tab_schedule translated $tag", c.getString(R.string.tab_schedule) == "Schedule")
                 assertFalse("tab_settings translated $tag", c.getString(R.string.tab_settings) == "Settings")
@@ -189,7 +189,7 @@ class BrandingAndLocaleTest {
     @Test
     fun localeXmlFiles_coverSameKeysAsDefault() {
         val res = resDir()
-        val untranslated = setOf("privacy_policy_url", "admob_banner_unit_id", "app_version_label")
+        val untranslated = setOf("privacy_policy_url", "dev_page_url", "admob_banner_unit_id", "app_version_label")
         val defaultKeys = stringKeys(File(res, "values/strings.xml")) - untranslated
         val defaultArray = arrayKeys(File(res, "values/strings.xml"))
         assertTrue("default keys > 100", defaultKeys.size > 100)

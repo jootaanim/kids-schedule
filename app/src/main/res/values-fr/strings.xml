@@ -184,6 +184,15 @@
     <string name="widget_more">+%1$d de plus</string>
     <string name="widget_refresh">Actualiser</string>
     <string name="widget_open">Ouvrir l’appli</string>
+
+    <string name="section_share_more">Partager et plus</string>
+    <string name="share_more_hint">Recommandez l’app à vos amis ou découvrez les autres apps du développeur.</string>
+    <string name="btn_share_app">Partager l’app</string>
+    <string name="btn_dev_apps">Voir les autres apps du développeur</string>
+    <string name="share_app_tagline">Un emploi du temps simple pour voir celui des enfants en un coup d’œil</string>
+    <string name="share_app_message">%1$s\n%2$s\n%3$s</string>
+    <string name="share_app_chooser_title">Partager l’app</string>
+    <string name="toast_share_app_failed">Aucune app disponible pour partager</string>
     <string-array name="default_child_names">
         <item>Enfant 1</item>
         <item>Enfant 2</item>

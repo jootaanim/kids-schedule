@@ -184,6 +184,15 @@
     <string name="widget_more">他 %1$d件</string>
     <string name="widget_refresh">更新</string>
     <string name="widget_open">アプリを開く</string>
+
+    <string name="section_share_more">共有・その他</string>
+    <string name="share_more_hint">このアプリを友だちにすすめたり、開発者のほかのアプリを見たりできます。</string>
+    <string name="btn_share_app">アプリを共有</string>
+    <string name="btn_dev_apps">開発者のほかのアプリを見る</string>
+    <string name="share_app_tagline">子どもの予定をひと目で確認できるシンプルな時間割アプリ</string>
+    <string name="share_app_message">%1$s\n%2$s\n%3$s</string>
+    <string name="share_app_chooser_title">アプリを共有</string>
+    <string name="toast_share_app_failed">共有できるアプリが見つかりませんでした</string>
     <string-array name="default_child_names">
         <item>1番目</item>
         <item>2番目</item>

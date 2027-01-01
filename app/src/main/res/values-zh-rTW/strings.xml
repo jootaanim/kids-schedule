@@ -184,6 +184,15 @@
     <string name="widget_more">還有 %1$d 個</string>
     <string name="widget_refresh">重新整理</string>
     <string name="widget_open">開啟應用程式</string>
+
+    <string name="section_share_more">分享・更多</string>
+    <string name="share_more_hint">可以推薦這個 App 給朋友，或查看開發者的其他 App。</string>
+    <string name="btn_share_app">分享 App</string>
+    <string name="btn_dev_apps">查看開發者的其他 App</string>
+    <string name="share_app_tagline">一眼掌握孩子行程的簡單時間表 App</string>
+    <string name="share_app_message">%1$s\n%2$s\n%3$s</string>
+    <string name="share_app_chooser_title">分享 App</string>
+    <string name="toast_share_app_failed">找不到可分享的 App</string>
     <string-array name="default_child_names">
         <item>孩子1</item>
         <item>孩子2</item>

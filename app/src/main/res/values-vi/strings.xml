@@ -184,6 +184,15 @@
     <string name="widget_more">+%1$d nữa</string>
     <string name="widget_refresh">Làm mới</string>
     <string name="widget_open">Mở ứng dụng</string>
+
+    <string name="section_share_more">Chia sẻ &amp; thêm</string>
+    <string name="share_more_hint">Chia sẻ ứng dụng này với bạn bè hoặc xem các ứng dụng khác của nhà phát triển.</string>
+    <string name="btn_share_app">Chia sẻ ứng dụng</string>
+    <string name="btn_dev_apps">Xem ứng dụng khác của nhà phát triển</string>
+    <string name="share_app_tagline">Ứng dụng thời khóa biểu đơn giản giúp xem lịch của bé trong nháy mắt</string>
+    <string name="share_app_message">%1$s\n%2$s\n%3$s</string>
+    <string name="share_app_chooser_title">Chia sẻ ứng dụng</string>
+    <string name="toast_share_app_failed">Không có ứng dụng nào để chia sẻ</string>
     <string-array name="default_child_names">
         <item>Bé 1</item>
         <item>Bé 2</item>

@@ -1,5 +1,6 @@
 package com.jootaanim.kidsschedule
 
+import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -824,6 +825,50 @@ class MainActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.btn_cancel, null)
             .show()
+    }
+
+    // ───────────────────────── 앱 공유 · 개발자의 다른 앱 보기 (규칙 14) ─────────────────────────
+
+    /** 이 앱의 Google Play 스토어 주소(설치된 패키지명 기준). */
+    internal val playStoreUrl: String
+        get() = "https://play.google.com/store/apps/details?id=$packageName"
+
+    /** ‘앱 공유하기’ — 앱 이름·간단 소개·Play 스토어 링크를 담은 텍스트 공유 인텐트. */
+    internal fun buildShareAppIntent(): Intent {
+        val text = getString(
+            R.string.share_app_message,
+            getString(R.string.app_name),
+            getString(R.string.share_app_tagline),
+            playStoreUrl,
+        )
+        return Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name))
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+    }
+
+    /** ‘앱 공유하기’ — 시스템 공유 시트를 연다. 공유 앱이 없으면 안내만 띄운다. */
+    internal fun shareApp() {
+        val send = buildShareAppIntent()
+        try {
+            startActivity(Intent.createChooser(send, getString(R.string.share_app_chooser_title)))
+        } catch (_: ActivityNotFoundException) {
+            toast(getString(R.string.toast_share_app_failed))
+        }
+    }
+
+    /** ‘개발자의 다른 앱 보기’ — 개발자 페이지를 브라우저로 여는 인텐트. */
+    internal fun buildMoreAppsIntent(): Intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.dev_page_url)))
+
+    /** ‘개발자의 다른 앱 보기’ — 브라우저가 없으면 안내만 띄운다. */
+    internal fun openMoreApps() {
+        try {
+            startActivity(buildMoreAppsIntent())
+        } catch (_: ActivityNotFoundException) {
+            toast(getString(R.string.toast_cant_open_browser))
+        }
     }
 
     internal fun openPrivacyPolicy() {

@@ -2,8 +2,9 @@
 <!-- English (default) -->
 <resources>
     <string name="privacy_policy_url" translatable="false">https://jootaanim.github.io/kids-schedule/privacy-policy.html</string>
+    <string name="dev_page_url" translatable="false">https://jootaanim.github.io/</string>
     <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/7641733861</string>
-    <string name="app_version_label" translatable="false">v1.0.8</string>
+    <string name="app_version_label" translatable="false">v1.0.9</string>
     <string name="app_name">Simple Kids Schedule</string>
     <string name="tab_schedule">Schedule</string>
     <string name="tab_settings">Settings</string>
@@ -187,6 +188,15 @@
     <string name="widget_more">+%1$d more</string>
     <string name="widget_refresh">Refresh</string>
     <string name="widget_open">Open app</string>
+
+    <string name="section_share_more">Share &amp; more</string>
+    <string name="share_more_hint">Share this app with friends or check out the developer\'s other apps.</string>
+    <string name="btn_share_app">Share app</string>
+    <string name="btn_dev_apps">See developer\'s other apps</string>
+    <string name="share_app_tagline">A simple timetable app that shows your kids\' schedule at a glance</string>
+    <string name="share_app_message">%1$s\n%2$s\n%3$s</string>
+    <string name="share_app_chooser_title">Share app</string>
+    <string name="toast_share_app_failed">No app available to share</string>
     <string-array name="default_child_names">
         <item>Kid 1</item>
         <item>Kid 2</item>

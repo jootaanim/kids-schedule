@@ -184,6 +184,15 @@
     <string name="widget_more">+%1$d lagi</string>
     <string name="widget_refresh">Segarkan</string>
     <string name="widget_open">Buka aplikasi</string>
+
+    <string name="section_share_more">Bagikan &amp; lainnya</string>
+    <string name="share_more_hint">Bagikan aplikasi ini ke teman atau lihat aplikasi lain dari pengembang.</string>
+    <string name="btn_share_app">Bagikan aplikasi</string>
+    <string name="btn_dev_apps">Lihat aplikasi lain dari pengembang</string>
+    <string name="share_app_tagline">Aplikasi jadwal sederhana untuk melihat jadwal anak sekilas</string>
+    <string name="share_app_message">%1$s\n%2$s\n%3$s</string>
+    <string name="share_app_chooser_title">Bagikan aplikasi</string>
+    <string name="toast_share_app_failed">Tidak ada aplikasi untuk membagikan</string>
     <string-array name="default_child_names">
         <item>Anak 1</item>
         <item>Anak 2</item>

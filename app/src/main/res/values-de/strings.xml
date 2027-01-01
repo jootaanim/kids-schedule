@@ -184,6 +184,15 @@
     <string name="widget_more">+%1$d weitere</string>
     <string name="widget_refresh">Aktualisieren</string>
     <string name="widget_open">App öffnen</string>
+
+    <string name="section_share_more">Teilen &amp; mehr</string>
+    <string name="share_more_hint">Empfiehl die App an Freunde weiter oder sieh dir die anderen Apps des Entwicklers an.</string>
+    <string name="btn_share_app">App teilen</string>
+    <string name="btn_dev_apps">Andere Apps des Entwicklers ansehen</string>
+    <string name="share_app_tagline">Ein einfacher Kinderplan, der den Zeitplan deiner Kinder auf einen Blick zeigt</string>
+    <string name="share_app_message">%1$s\n%2$s\n%3$s</string>
+    <string name="share_app_chooser_title">App teilen</string>
+    <string name="toast_share_app_failed">Keine App zum Teilen gefunden</string>
     <string-array name="default_child_names">
         <item>Kind 1</item>
         <item>Kind 2</item>

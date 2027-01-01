@@ -29,7 +29,9 @@ internal fun MainActivity.buildSettingsScreen(): View {
         matchWrap(),
     )
 
-    col.addView(buildKidsCard(), matchWrap().apply { topMargin = dp(12f) })
+    // 규칙 14 — ‘앱 공유하기’·‘개발자의 다른 앱 보기’ 카드는 설정 맨 위(첫 카드)에 둔다.
+    col.addView(buildShareMoreCard(), matchWrap().apply { topMargin = dp(12f) })
+    col.addView(buildKidsCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildDisplayHoursCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildWeekendCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildDayTabsCard(), matchWrap().apply { topMargin = dp(10f) })
@@ -38,6 +40,38 @@ internal fun MainActivity.buildSettingsScreen(): View {
     col.addView(buildDataCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildInfoCard(), matchWrap().apply { topMargin = dp(10f) })
     return col
+}
+
+// ───────────────────────── 앱 공유 · 더 보기 (설정 맨 위) ─────────────────────────
+
+/** ‘앱 공유하기’ — 앱 이름·소개·Play 스토어 링크를 시스템 공유 시트로 보낸다. */
+private fun MainActivity.buildShareMoreCard(): View {
+    val card = sectionCard(getString(R.string.section_share_more), "settings_share_more_card")
+    card.addView(hintText(getString(R.string.share_more_hint), "share_more_hint"))
+    val share = pillButton(
+        text = getString(R.string.btn_share_app),
+        textColor = col(R.color.indigo),
+        bg = col(R.color.indigo_soft),
+        strokeColor = col(R.color.indigo_border),
+        tag = "btn_share_app",
+        heightDp = 42f,
+        radiusDp = 12f,
+        sizeSp = 14f,
+    )
+    share.setOnClickListener { shareApp() }
+    card.addView(share, matchWrap().apply { topMargin = dp(10f) })
+    val more = pillButton(
+        text = getString(R.string.btn_dev_apps),
+        textColor = col(R.color.text_primary),
+        bg = col(R.color.fill),
+        tag = "btn_dev_apps",
+        heightDp = 42f,
+        radiusDp = 12f,
+        sizeSp = 14f,
+    )
+    more.setOnClickListener { openMoreApps() }
+    card.addView(more, matchWrap().apply { topMargin = dp(8f) })
+    return card
 }
 
 private fun MainActivity.sectionCard(title: String, tag: String): LinearLayout {
