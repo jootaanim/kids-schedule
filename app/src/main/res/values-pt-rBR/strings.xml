@@ -21,7 +21,7 @@
     <string name="cat_sport">Arte e esporte</string>
     <string name="cat_other">Outros</string>
     <string name="legend_toggle_hint">Toque uma categoria para mostrar ou ocultar</string>
-    <string name="schedule_hint">Toque um espaço vazio para adicionar · Toque um bloco para editar</string>
+    <string name="schedule_hint">Toque em um espaço vazio para adicionar · Toque em um bloco para editar · Segure um bloco para movê-lo</string>
     <string name="time_slot_format">%1$s~%2$s</string>
     <string name="time_end_only">~%1$s</string>
     <string name="time_start_only">%1$s~</string>
@@ -100,7 +100,7 @@
     <string name="toast_weekend_hidden">Fins de semana ocultos</string>
     <string name="toast_weekend_shown">Fins de semana exibidos</string>
     <string name="section_categories">Categorias</string>
-    <string name="categories_hint">Renomeie as categorias padrão ou adicione as suas. As categorias adicionadas podem ser excluídas.</string>
+    <string name="categories_hint">Renomeie ou mude a cor das categorias padrão, ou adicione as suas. As categorias adicionadas podem ser excluídas.</string>
     <string name="toast_category_renamed">Nome da categoria alterado</string>
     <string name="btn_add_category">+ Adicionar</string>
     <string name="btn_add_category_full">+ Adicionar categoria</string>
@@ -143,6 +143,47 @@
     <string name="toast_share_failed">Não foi possível compartilhar a imagem</string>
     <string name="share_chooser_title">Compartilhar agenda</string>
     <string name="share_file_subject">Agenda das crianças</string>
+    <string name="palette_school">Cinza</string>
+    <string name="palette_study">Amarelo</string>
+    <string name="palette_online">Verde</string>
+    <string name="palette_sport">Azul</string>
+    <string name="palette_other">Laranja</string>
+    <string name="palette_rose">Rosa</string>
+    <string name="palette_violet">Roxo</string>
+    <string name="palette_teal">Turquesa</string>
+    <string name="palette_sky">Azul-claro</string>
+    <string name="palette_lime">Lima</string>
+    <string name="category_color_title">Cor da categoria</string>
+    <string name="btn_color">Cor</string>
+    <string name="toast_category_color_changed">Cor da categoria alterada</string>
+    <string name="category_color_dialog_hint">Escolha uma cor para %1$s</string>
+    <string name="drag_move_label">%1$s %2$s~%3$s</string>
+    <string name="toast_event_moved">Evento movido</string>
+    <string name="toast_event_moved_pickup_clamped">Evento movido · Os horários de embarque e desembarque foram ajustados ao dia</string>
+    <string name="section_day_tabs">Abas da agenda</string>
+    <string name="day_tabs_hint">Adicione ou edite as abas de grupos de dias no topo da agenda. Você também pode mostrar ou ocultar Hoje e Tudo.</string>
+    <string name="show_today_tab_label">Mostrar aba Hoje</string>
+    <string name="show_all_tab_label">Mostrar aba Tudo</string>
+    <string name="btn_add_day_tab">+ Adicionar aba</string>
+    <string name="dialog_add_day_tab_title">Nova aba</string>
+    <string name="dialog_edit_day_tab_title">Editar aba</string>
+    <string name="day_tab_name_hint">Nome da aba (vazio = automático)</string>
+    <string name="day_tab_days_label">Dias</string>
+    <string name="err_day_tab_days">Escolha pelo menos um dia</string>
+    <string name="err_day_tab_limit">Você pode ter até %1$d abas de dias</string>
+    <string name="toast_day_tab_added">Aba adicionada</string>
+    <string name="toast_day_tab_updated">Aba atualizada</string>
+    <string name="toast_day_tab_deleted">Aba removida</string>
+    <string name="btn_edit_day_tab">Editar</string>
+    <string name="dialog_delete_day_tab_title">Remover aba</string>
+    <string name="dialog_delete_day_tab_msg">Remover a aba %1$s?</string>
+    <string name="widget_description">A agenda das crianças de hoje em um olhar</string>
+    <string name="widget_title">Agenda de hoje</string>
+    <string name="widget_empty">Nenhum evento hoje</string>
+    <string name="widget_count">%1$d hoje</string>
+    <string name="widget_more">+%1$d a mais</string>
+    <string name="widget_refresh">Atualizar</string>
+    <string name="widget_open">Abrir app</string>
     <string-array name="default_child_names">
         <item>Criança 1</item>
         <item>Criança 2</item>

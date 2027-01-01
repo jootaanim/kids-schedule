@@ -22,6 +22,12 @@ class ScheduleStore(context: Context) {
         return seeded
     }
 
+    /** 저장된 데이터가 있으면 읽기만 한다(없으면 null — 샘플 데이터를 만들지 않는다. 위젯용). */
+    fun loadOrNull(): KidsScheduleData? {
+        val raw = prefs.getString(KEY_DATA, null) ?: return null
+        return runCatching { decode(raw) }.getOrNull()
+    }
+
     fun save(data: KidsScheduleData) {
         prefs.edit().putString(KEY_DATA, encode(data)).commit()
     }
@@ -86,6 +92,17 @@ class ScheduleStore(context: Context) {
                     })
                 }
                 put("cats", cats)
+                put("showTodayTab", data.settings.showTodayTab)
+                put("showAllTab", data.settings.showAllTab)
+                val tabs = JSONArray()
+                for (t in data.settings.dayTabs) {
+                    tabs.put(JSONObject().apply {
+                        put("id", t.id)
+                        put("name", t.customName ?: JSONObject.NULL)
+                        put("days", JSONArray(t.days.sorted()))
+                    })
+                }
+                put("tabs", tabs)
             })
             return root.toString()
         }
@@ -142,10 +159,11 @@ class ScheduleStore(context: Context) {
                     )
                 }
             }
-            // 기본 5종은 항상 고정 순서로 앞에 둔다(이름만 저장값 유지, 색은 기본색 고정).
+            // 기본 5종은 항상 고정 순서로 앞에 둔다(이름 유지, 색은 저장값이 기본색과 다를 때만 유지).
             val defaults = CATEGORY_IDS.map { id ->
                 val saved = savedCats.firstOrNull { it.id == id }
-                Category(id = id, customName = saved?.customName, colorKey = null)
+                val savedColor = saved?.colorKey?.takeIf { it in CATEGORY_PALETTE_KEYS && it != id }
+                Category(id = id, customName = saved?.customName, colorKey = savedColor)
             }
             // 사용자가 추가한 커스텀 카테고리는 뒤에 추가 순서대로. 이름이 빈 것은 버리고 개수 제한을 지킨다.
             val customs = savedCats
@@ -157,10 +175,39 @@ class ScheduleStore(context: Context) {
                     else c.copy(customName = name, colorKey = c.colorKey ?: "other")
                 }
                 .take((ScheduleSettings.MAX_CATEGORIES - CATEGORY_IDS.size).coerceAtLeast(0))
+            // 요일 묶음 탭 — 저장값이 없으면(이전 버전 데이터) 기본 프리셋(월·화 / 수~금 / 토·일)을 쓴다.
+            val savedTabs = ArrayList<DayTab>()
+            sObj.optJSONArray("tabs")?.let { arr ->
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    val id = o.optString("id", "").trim()
+                    if (id.isEmpty()) continue
+                    val days = HashSet<Int>()
+                    o.optJSONArray("days")?.let { dArr ->
+                        for (j in 0 until dArr.length()) {
+                            val d = dArr.getInt(j)
+                            if (d in 1..7) days.add(d)
+                        }
+                    }
+                    if (days.isEmpty()) continue
+                    val name = o.optStringOrNull("name")?.let { ScheduleMutations.normalizeDayTabName(it) }
+                    savedTabs.add(DayTab(id = id, customName = name?.ifEmpty { null }, days = days))
+                }
+            }
+            val tabs: List<DayTab> = if (sObj.has("tabs")) {
+                val distinct = savedTabs.distinctBy { it.id }.take(ScheduleSettings.MAX_DAY_TABS)
+                // 기본 프리셋 3종이 저장값에 없는 경우엔 사용자가 삭제한 것으로 본다(자동으로 되살리지 않음).
+                distinct
+            } else {
+                DEFAULT_DAY_TABS
+            }
             val settings = ScheduleSettings(
                 dayStartMin = sObj.optInt("dayStart", ScheduleSettings.DEFAULT_DAY_START),
                 dayEndMin = sObj.optInt("dayEnd", ScheduleSettings.DEFAULT_DAY_END),
                 categories = defaults + customs,
+                dayTabs = tabs,
+                showTodayTab = sObj.optBoolean("showTodayTab", true),
+                showAllTab = sObj.optBoolean("showAllTab", true),
             )
             return KidsScheduleData(
                 children = if (children.isEmpty()) KidsScheduleData.defaultChildren() else children,

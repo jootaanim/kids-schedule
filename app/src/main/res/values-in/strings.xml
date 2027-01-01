@@ -21,7 +21,7 @@
     <string name="cat_sport">Seni &amp; olahraga</string>
     <string name="cat_other">Lainnya</string>
     <string name="legend_toggle_hint">Ketuk kategori untuk tampil atau sembunyikan</string>
-    <string name="schedule_hint">Ketuk ruang kosong untuk menambah · Ketuk blok untuk mengubah</string>
+    <string name="schedule_hint">Ketuk ruang kosong untuk menambah · Ketuk blok untuk mengedit · Tekan lama blok untuk memindahkannya</string>
     <string name="time_slot_format">%1$s~%2$s</string>
     <string name="time_end_only">~%1$s</string>
     <string name="time_start_only">%1$s~</string>
@@ -100,7 +100,7 @@
     <string name="toast_weekend_hidden">Akhir pekan disembunyikan</string>
     <string name="toast_weekend_shown">Akhir pekan ditampilkan</string>
     <string name="section_categories">Kategori</string>
-    <string name="categories_hint">Ubah nama kategori bawaan atau tambah kategori sendiri. Kategori yang ditambahkan bisa dihapus.</string>
+    <string name="categories_hint">Ganti nama atau warna kategori bawaan, atau tambahkan kategori sendiri. Kategori yang ditambahkan bisa dihapus.</string>
     <string name="toast_category_renamed">Nama kategori diubah</string>
     <string name="btn_add_category">+ Tambah</string>
     <string name="btn_add_category_full">+ Tambah kategori</string>
@@ -143,6 +143,47 @@
     <string name="toast_share_failed">Tidak bisa membagikan gambar</string>
     <string name="share_chooser_title">Bagikan jadwal</string>
     <string name="share_file_subject">Jadwal anak</string>
+    <string name="palette_school">Abu-abu</string>
+    <string name="palette_study">Kuning</string>
+    <string name="palette_online">Hijau</string>
+    <string name="palette_sport">Biru</string>
+    <string name="palette_other">Oranye</string>
+    <string name="palette_rose">Mawar</string>
+    <string name="palette_violet">Ungu</string>
+    <string name="palette_teal">Toska</string>
+    <string name="palette_sky">Langit</string>
+    <string name="palette_lime">Limau</string>
+    <string name="category_color_title">Warna kategori</string>
+    <string name="btn_color">Warna</string>
+    <string name="toast_category_color_changed">Warna kategori diubah</string>
+    <string name="category_color_dialog_hint">Pilih warna untuk %1$s</string>
+    <string name="drag_move_label">%1$s %2$s~%3$s</string>
+    <string name="toast_event_moved">Acara dipindahkan</string>
+    <string name="toast_event_moved_pickup_clamped">Acara dipindahkan · Jam antar-jemput disesuaikan agar tetap di hari yang sama</string>
+    <string name="section_day_tabs">Tab jadwal</string>
+    <string name="day_tabs_hint">Tambah atau edit tab grup hari di bagian atas jadwal. Anda juga bisa menampilkan atau menyembunyikan tab Hari ini dan Semua.</string>
+    <string name="show_today_tab_label">Tampilkan tab Hari ini</string>
+    <string name="show_all_tab_label">Tampilkan tab Semua</string>
+    <string name="btn_add_day_tab">+ Tambah tab</string>
+    <string name="dialog_add_day_tab_title">Tab baru</string>
+    <string name="dialog_edit_day_tab_title">Edit tab</string>
+    <string name="day_tab_name_hint">Nama tab (kosong = otomatis)</string>
+    <string name="day_tab_days_label">Hari</string>
+    <string name="err_day_tab_days">Pilih setidaknya satu hari</string>
+    <string name="err_day_tab_limit">Maksimal %1$d tab hari</string>
+    <string name="toast_day_tab_added">Tab ditambahkan</string>
+    <string name="toast_day_tab_updated">Tab diperbarui</string>
+    <string name="toast_day_tab_deleted">Tab dihapus</string>
+    <string name="btn_edit_day_tab">Edit</string>
+    <string name="dialog_delete_day_tab_title">Hapus tab</string>
+    <string name="dialog_delete_day_tab_msg">Hapus tab %1$s?</string>
+    <string name="widget_description">Jadwal anak hari ini sekilas</string>
+    <string name="widget_title">Jadwal hari ini</string>
+    <string name="widget_empty">Tidak ada acara hari ini</string>
+    <string name="widget_count">%1$d hari ini</string>
+    <string name="widget_more">+%1$d lagi</string>
+    <string name="widget_refresh">Segarkan</string>
+    <string name="widget_open">Buka aplikasi</string>
     <string-array name="default_child_names">
         <item>Anak 1</item>
         <item>Anak 2</item>

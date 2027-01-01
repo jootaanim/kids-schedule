@@ -45,9 +45,7 @@ internal fun MainActivity.showAddCategoryDialog(onAdded: (String) -> Unit = {}) 
             setPadding(dp(2f), dp(14f), 0, dp(8f))
         }
     )
-    val colorRow = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
+    val colorRow = FlowLayout(this, 8f, 8f).apply {
         tag = "dialog_add_cat_colors"
     }
     val colorChips = LinkedHashMap<String, TextView>()
@@ -63,7 +61,7 @@ internal fun MainActivity.showAddCategoryDialog(onAdded: (String) -> Unit = {}) 
                 if (sel) 2.5f else 1f,
                 col(if (sel) R.color.indigo else categoryLineRes(key)),
             )
-            chip.contentDescription = getString(categoryDefaultNameRes(key))
+            chip.contentDescription = getString(ScheduleMutations.paletteNameRes(key))
             chip.isSelected = sel
         }
     }
@@ -75,15 +73,13 @@ internal fun MainActivity.showAddCategoryDialog(onAdded: (String) -> Unit = {}) 
             isFocusable = true
             tag = "cat_color_$key"
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f)
+            // FlowLayout 은 LayoutParams 크기를 쓰지 않으므로 최소 크기로 칩 정사각형을 만든다.
+            minWidth = dp(42f)
+            minHeight = dp(42f)
             setOnClickListener { selectedColor = key; refreshColors() }
         }
         colorChips[key] = chip
-        colorRow.addView(
-            chip,
-            LinearLayout.LayoutParams(dp(42f), dp(42f)).apply {
-                leftMargin = if (colorChips.size == 1) 0 else dp(8f)
-            },
-        )
+        colorRow.addView(chip, LinearLayout.LayoutParams(dp(42f), dp(42f)))
     }
     refreshColors()
     box.addView(colorRow, matchWrap())
@@ -134,4 +130,75 @@ internal fun defaultNewCategoryColorKey(data: KidsScheduleData): String {
     val used = custom.map { it.paletteKey }.toSet()
     return CATEGORY_PALETTE_KEYS.firstOrNull { it !in used }
         ?: CATEGORY_PALETTE_KEYS[custom.size % CATEGORY_PALETTE_KEYS.size]
+}
+
+/**
+ * 카테고리 색상 변경 다이얼로그 — 기본 5종·커스텀 카테고리 모두 팔레트 10색 중에서 고른다.
+ * 색상 칩을 누르면 즉시 저장·화면 갱신되고(시간표 블록·범례·편집기 칩·설정 목록), 현재 색에는 체크(✓)가 표시된다.
+ * 설정 화면의 카테고리 행 ‘색상’ 버튼이나 색 견본을 눌러 연다.
+ */
+internal fun MainActivity.showCategoryColorDialog(categoryId: String) {
+    if (data.settings.categories.none { it.id == categoryId }) return
+    var selectedColor = data.settings.category(categoryId).paletteKey
+
+    val box = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(22f), dp(8f), dp(22f), dp(4f))
+    }
+    box.addView(
+        styledText(
+            getString(R.string.category_color_dialog_hint, categoryDisplayName(this, data, categoryId)),
+            12.5f, col(R.color.text_secondary), bold = true,
+        ).apply { setPadding(dp(2f), 0, 0, dp(10f)) }
+    )
+
+    val grid = FlowLayout(this, 10f, 10f).apply { tag = "dialog_cat_colors" }
+    val chips = LinkedHashMap<String, TextView>()
+    fun refreshChips() {
+        for ((key, chip) in chips) {
+            val sel = key == selectedColor
+            chip.text = if (sel) "✓" else ""
+            chip.setTextColor(col(categoryFgRes(key)))
+            chip.typeface = boldTypeface()
+            chip.background = rounded(
+                col(categoryBgRes(key)),
+                13f,
+                if (sel) 2.5f else 1f,
+                col(if (sel) R.color.indigo else categoryLineRes(key)),
+            )
+            chip.contentDescription = getString(ScheduleMutations.paletteNameRes(key))
+            chip.isSelected = sel
+        }
+    }
+    for (key in CATEGORY_PALETTE_KEYS) {
+        val chip = TextView(this).apply {
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            isClickable = true
+            isFocusable = true
+            tag = "cat_color_option_$key"
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f)
+            minWidth = dp(44f)
+            minHeight = dp(44f)
+            setOnClickListener {
+                if (key != selectedColor) {
+                    selectedColor = key
+                    saveData(ScheduleMutations.setCategoryColor(data, categoryId, key))
+                    toast(getString(R.string.toast_category_color_changed))
+                    render()
+                }
+                refreshChips()
+            }
+        }
+        chips[key] = chip
+        grid.addView(chip, LinearLayout.LayoutParams(dp(44f), dp(44f)))
+    }
+    refreshChips()
+    box.addView(grid, matchWrap())
+
+    MaterialAlertDialogBuilder(this)
+        .setTitle(R.string.category_color_title)
+        .setView(box)
+        .setNegativeButton(R.string.btn_close, null)
+        .show()
 }

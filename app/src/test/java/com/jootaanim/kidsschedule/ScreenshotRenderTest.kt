@@ -29,7 +29,7 @@ import java.time.LocalDateTime
 
 /**
  * Robolectric API 35 · 1080×1920(360×640dp, xxhdpi) 환경에서 핵심 화면을 실제로 렌더해 PNG 로 저장한다.
- * 저장 위치: downloads/kids-schedule-store-v1.0.7/ (SCREENSHOT_OUT_DIR 로 바꿀 수 있음)
+ * 저장 위치: downloads/kids-schedule-store-v1.0.8/ (SCREENSHOT_OUT_DIR 로 바꿀 수 있음)
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -44,7 +44,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/kids-schedule-store-v1.0.7")
+                File("/workspace/downloads/kids-schedule-store-v1.0.8")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )
@@ -181,6 +181,9 @@ class ScreenshotRenderTest {
         val act = launch()
         idle()
 
+        // v1.0.8 기본 탭은 오늘 요일이 포함된 ‘월·화’ — ‘오늘’ 탭을 눌러 오늘 화면을 찍는다
+        save(captureBitmap(act), "00_default_tab_by_today.png")
+        clickTag(act, "seg_0")
         // 01 오늘 + 빨간 현재 시간 줄
         save(captureBitmap(act), "01_today_redline.png")
 
@@ -295,5 +298,104 @@ class ScreenshotRenderTest {
         // 전체 보기(7요일 컴팩트)에서도 커스텀 카테고리 블록 색상이 정상 표시
         clickTag(act, "seg_4")
         save(captureBitmap(act), "16_all_week_custom_category.png")
+    }
+
+    /** v1.0.8 — 드래그·카테고리 색상·글씨 자동 맞춤·요일 탭 설정·커스텀 탭·위젯 미리보기 스크린샷. */
+    @Test
+    fun renderV108Screens() {
+        val act = launch()
+        idle()
+        layoutFull(act)
+
+        // 20 첫 화면 — 월요일(오늘) 기준 기본 탭 ‘월·화’ 선택
+        save(captureBitmap(act), "20_default_tab_by_today.png")
+
+        // 21 드래그 중 — 반투명 플로팅 미리보기 + 목표 칸 하이라이트 + 이동 시각 칩
+        val g = act.grids[0]
+        val b = g.blocks(g.width.toFloat()).first { it.event.id == "e02" } // 월요일 14:10~15:30 수학학원
+        val cx = (b.rect.left + b.rect.right) / 2f
+        val cy = (b.rect.top + b.rect.bottom) / 2f
+        val t = android.os.SystemClock.uptimeMillis()
+        fun touch(action: Int, x: Float, y: Float, et: Long) {
+            val ev = android.view.MotionEvent.obtain(t, et, action, x, y, 0)
+            g.dispatchTouchEvent(ev)
+            ev.recycle()
+        }
+        touch(android.view.MotionEvent.ACTION_DOWN, cx, cy, t)
+        idleFor(520)
+        val groups = g.dayGroups(g.width.toFloat())
+        val child = g.childRects(g.width.toFloat())[1][0]
+        val tx = (child.left + child.right) / 2f
+        val startMin = act.data.settings.dayStartMin
+        val endMin = act.data.settings.dayEndMin
+        val ty = g.gridTopPx + (17 * 60 - startMin).toFloat() / (endMin - startMin) * (g.height - g.gridTopPx)
+        touch(android.view.MotionEvent.ACTION_MOVE, tx, ty, t + 600)
+        idleFor(30)
+        assertTrue(g.isDragging)
+        save(captureBitmap(act), "21_drag_move_preview.png")
+        // 놓기 → 화요일 17:00 으로 이동된 화면
+        touch(android.view.MotionEvent.ACTION_UP, tx, ty, t + 700)
+        idle()
+        layoutFull(act)
+        save(captureBitmap(act), "22_after_drag_drop.png")
+
+        // 23 카테고리 색상 변경 다이얼로그 (공부·학원 선택 상태: ✓)
+        clickTag(act, "tab_settings")
+        scrollToTag(act, "settings_categories_card")
+        clickTag(act, "btn_color_cat_study")
+        val colorDialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertNotNull(colorDialog)
+        save(composeDialog(act, colorDialog), "23_category_color_dialog.png")
+        // 24 바이올렛 선택 → 설정 목록에 바로 반영
+        findTag(colorDialog.window!!.decorView, "cat_color_option_violet")!!.performClick()
+        idle()
+        save(composeDialog(act, colorDialog), "23b_category_color_dialog_violet_selected.png")
+        colorDialog.dismiss()
+        idle()
+        layoutFull(act)
+        scrollToTag(act, "settings_categories_card")
+        save(captureBitmap(act), "24_settings_category_color_changed.png")
+
+        // 25 시간표에 바뀐 색 반영(오늘 탭 + 월·화 탭)
+        clickTag(act, "tab_schedule")
+        clickTag(act, "seg_0")
+        save(captureBitmap(act), "25_schedule_category_color_changed.png")
+
+        // 26 오늘 탭 — 넓은 칸에서 글씨가 칸을 넘지 않고 크게(auto-fit)
+        save(captureBitmap(act), "26_today_autofit_big_text.png")
+        // 27 수~금 탭
+        clickTag(act, "seg_2")
+        save(captureBitmap(act), "27_wed_fri_autofit.png")
+        // 28 전체 탭 — 7요일 좁은 칸에서도 넘침 없음
+        clickTag(act, "seg_4")
+        save(captureBitmap(act), "28_all_autofit.png")
+
+        // 29 요일 탭 설정 화면
+        clickTag(act, "tab_settings")
+        scrollToTag(act, "settings_day_tabs_card")
+        save(captureBitmap(act), "29_settings_day_tabs.png")
+        // 30 새 요일 탭 다이얼로그 — 월·수·금 선택
+        scrollToTag(act, "settings_day_tabs_card")
+        clickTag(act, "btn_add_day_tab")
+        val tabDialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertNotNull(tabDialog)
+        for (dow in listOf(1, 3, 5)) {
+            findTag(tabDialog.window!!.decorView, "edit_day_tab_day_$dow")!!.performClick()
+        }
+        idle()
+        save(composeDialog(act, tabDialog), "30_day_tab_dialog.png")
+        tabDialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        layoutFull(act)
+        scrollToTag(act, "settings_day_tabs_card")
+        save(captureBitmap(act), "30b_settings_custom_tab_added.png")
+        // 31 커스텀 탭(월·수·금)이 적용된 시간표
+        clickTag(act, "tab_schedule")
+        clickTag(act, "seg_5")
+        save(captureBitmap(act), "31_custom_tab_timetable.png")
+    }
+
+    private fun idleFor(ms: Long) {
+        org.robolectric.Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(ms))
     }
 }

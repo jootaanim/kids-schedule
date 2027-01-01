@@ -40,4 +40,20 @@
     <color name="cat_other_bg">#FFE3CF</color>
     <color name="cat_other_fg">#A14A1A</color>
     <color name="cat_other_line">#F8CCAE</color>
+    <!-- 추가 팔레트 5색(로즈·바이올렛·틸·스카이·라임) -->
+    <color name="cat_rose_bg">#FFE0E8</color>
+    <color name="cat_rose_fg">#A61E4D</color>
+    <color name="cat_rose_line">#FFC2D4</color>
+    <color name="cat_violet_bg">#EAE3FF</color>
+    <color name="cat_violet_fg">#5F3DC4</color>
+    <color name="cat_violet_line">#D5C8FB</color>
+    <color name="cat_teal_bg">#D2F4F0</color>
+    <color name="cat_teal_fg">#0B7285</color>
+    <color name="cat_teal_line">#ADE6DF</color>
+    <color name="cat_sky_bg">#DCF0FF</color>
+    <color name="cat_sky_fg">#1864AB</color>
+    <color name="cat_sky_line">#B8E0FF</color>
+    <color name="cat_lime_bg">#E7F5C9</color>
+    <color name="cat_lime_fg">#5C7A11</color>
+    <color name="cat_lime_line">#CFEA9B</color>
 </resources>

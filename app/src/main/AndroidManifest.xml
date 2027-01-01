@@ -33,6 +33,20 @@
             </intent-filter>
         </activity>
 
+        <!-- 홈 화면 위젯 — 오늘의 아이들 시간표 -->
+        <receiver
+            android:name=".ScheduleWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.jootaanim.kidsschedule.action.WIDGET_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+
         <!-- 시간표 이미지 공유용(FileProvider) — 캐시 폴더의 share/ 만 노출한다. -->
         <provider
             android:name="androidx.core.content.FileProvider"

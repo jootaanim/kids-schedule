@@ -78,7 +78,10 @@ internal fun MainActivity.buildScheduleScreen(): View {
     rowB.addView(navBtn("›", "btn_next_week") { shiftWeek(1) })
     col.addView(rowB, matchWrap().apply { topMargin = dp(4f) })
 
-    // ── 3행: 세그먼트 탭 — 토·일 표시 ON: 오늘/월·화/수~금/토·일/전체(5개), OFF: 오늘/월·화/수~금/전체(4개) ──
+    // ── 3행: 세그먼트 탭 — 오늘(표시 시) | 요일 묶음 탭들(기본 월·화·수~금·토·일 + 사용자 추가) | 전체(표시 시) ──
+    // 탭이 5개 이하면 한 줄에 균등 배치하고, 6개 이상이면 가로 스크롤로 넘쳐도 깨지지 않게 한다.
+    val visibleTabs = ScheduleTabs.visibleTabs(data.settings, showWeekend)
+    val manyTabs = visibleTabs.size > 5
     val segRow = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         // 글씨 크기가 탭마다 달라져도(자동 축소) 모두 같은 높이·같은 줄에 가지런히 놓이도록
@@ -86,37 +89,64 @@ internal fun MainActivity.buildScheduleScreen(): View {
         isBaselineAligned = false
         tag = "segment_row"
     }
-    val segs = visibleSegments()
     // 탭이 360dp 폰 폭 한 줄에 들어가도록 글자가 길면 자동으로 글씨를 줄인다(줄바꿈·잘림 없음).
     val segPresetPx = floatArrayOf(12.5f, 12f, 11.5f, 11f, 10.5f, 10f, 9.5f, 9f, 8.5f, 8f)
         .map { TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, it, resources.displayMetrics).toInt() }
         .toIntArray()
-    for ((pos, seg) in segs.withIndex()) {
-        val selected = seg == segment
+    for ((pos, entry) in visibleTabs.withIndex()) {
+        val selected = entry.slot == segment
+        val label = when (entry.kind) {
+            ScheduleTabs.Kind.TODAY -> getString(R.string.seg_today)
+            ScheduleTabs.Kind.ALL -> getString(R.string.seg_all)
+            ScheduleTabs.Kind.DAY_TAB -> dayTabLabel(this, entry.tab!!)
+        }
         val pill = pillButton(
-            text = segmentTitle(seg),
+            text = label,
             textColor = col(if (selected) R.color.white else R.color.text_secondary),
             bg = col(if (selected) R.color.indigo else R.color.card),
             strokeColor = if (selected) 0 else col(R.color.card_stroke),
-            tag = "seg_$seg",
+            tag = "seg_${entry.slot}",
             heightDp = 34f,
             radiusDp = 12f,
             sizeSp = 12.5f,
-            hPadDp = 3f,
+            hPadDp = if (manyTabs) 12f else 3f,
         ).apply {
             maxLines = 1
             minLines = 1
             setHorizontallyScrolling(false)
             ellipsize = null
-            setAutoSizeTextTypeUniformWithPresetSizes(segPresetPx, TypedValue.COMPLEX_UNIT_PX)
+            if (!manyTabs) {
+                setAutoSizeTextTypeUniformWithPresetSizes(segPresetPx, TypedValue.COMPLEX_UNIT_PX)
+            } else {
+                minWidth = dp(64f)
+            }
         }
-        pill.setOnClickListener { selectSegment(seg) }
-        segRow.addView(
-            pill,
-            LinearLayout.LayoutParams(0, dp(34f), 1f).apply { leftMargin = if (pos == 0) 0 else dp(3f) },
-        )
+        pill.setOnClickListener { selectSegment(entry.slot) }
+        if (manyTabs) {
+            segRow.addView(
+                pill,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34f)).apply {
+                    leftMargin = if (pos == 0) 0 else dp(4f)
+                },
+            )
+        } else {
+            segRow.addView(
+                pill,
+                LinearLayout.LayoutParams(0, dp(34f), 1f).apply { leftMargin = if (pos == 0) 0 else dp(3f) },
+            )
+        }
     }
-    col.addView(segRow, matchWrap().apply { topMargin = dp(8f) })
+    if (manyTabs) {
+        val segScroll = android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+            tag = "segment_scroll"
+            addView(segRow, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34f)))
+        }
+        col.addView(segScroll, matchWrap().apply { topMargin = dp(8f) })
+    } else {
+        col.addView(segRow, matchWrap().apply { topMargin = dp(8f) })
+    }
 
     // ── 4행: 시간표 그리드 카드들 ──
     val today = AppClock.today()
@@ -132,6 +162,7 @@ internal fun MainActivity.buildScheduleScreen(): View {
             tag = "timetable_grid_$gi"
             onEventTap = { ev -> showEventEditor(ev) }
             onSlotTap = { date, child, slot -> showEventEditor(null, date, child.id, slot) }
+            onEventMove = { ev, date, startMin -> moveEventByDrag(ev, date, startMin) }
         }
         grids.add(grid)
         col.addView(grid, matchWrap().apply { topMargin = if (gi == 0) dp(10f) else dp(8f) })

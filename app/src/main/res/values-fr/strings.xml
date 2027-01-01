@@ -21,7 +21,7 @@
     <string name="cat_sport">Arts &amp; sport</string>
     <string name="cat_other">Autres</string>
     <string name="legend_toggle_hint">Touchez une catégorie pour l’afficher ou la masquer</string>
-    <string name="schedule_hint">Touchez un espace vide pour ajouter · Touchez un bloc pour modifier</string>
+    <string name="schedule_hint">Touchez un créneau vide pour ajouter · Touchez un bloc pour modifier · Appui long sur un bloc pour le déplacer</string>
     <string name="time_slot_format">%1$s~%2$s</string>
     <string name="time_end_only">~%1$s</string>
     <string name="time_start_only">%1$s~</string>
@@ -100,7 +100,7 @@
     <string name="toast_weekend_hidden">Week-ends masqués</string>
     <string name="toast_weekend_shown">Week-ends affichés</string>
     <string name="section_categories">Catégories</string>
-    <string name="categories_hint">Renommez les catégories par défaut ou ajoutez les vôtres. Celles que vous ajoutez peuvent être supprimées.</string>
+    <string name="categories_hint">Renommez ou changez la couleur des catégories par défaut, ou ajoutez les vôtres. Les catégories ajoutées peuvent être supprimées.</string>
     <string name="toast_category_renamed">Catégorie renommée</string>
     <string name="btn_add_category">+ Ajouter</string>
     <string name="btn_add_category_full">+ Ajouter une catégorie</string>
@@ -143,6 +143,47 @@
     <string name="toast_share_failed">Impossible de partager l’image</string>
     <string name="share_chooser_title">Partager l’emploi du temps</string>
     <string name="share_file_subject">Emploi du temps des enfants</string>
+    <string name="palette_school">Gris</string>
+    <string name="palette_study">Jaune</string>
+    <string name="palette_online">Vert</string>
+    <string name="palette_sport">Bleu</string>
+    <string name="palette_other">Orange</string>
+    <string name="palette_rose">Rose</string>
+    <string name="palette_violet">Violet</string>
+    <string name="palette_teal">Sarcelle</string>
+    <string name="palette_sky">Bleu ciel</string>
+    <string name="palette_lime">Lime</string>
+    <string name="category_color_title">Couleur de catégorie</string>
+    <string name="btn_color">Couleur</string>
+    <string name="toast_category_color_changed">Couleur de catégorie modifiée</string>
+    <string name="category_color_dialog_hint">Choisissez une couleur pour %1$s</string>
+    <string name="drag_move_label">%1$s %2$s~%3$s</string>
+    <string name="toast_event_moved">Événement déplacé</string>
+    <string name="toast_event_moved_pickup_clamped">Événement déplacé · Les horaires de prise en charge ont été ajustés au jour</string>
+    <string name="section_day_tabs">Onglets d’emploi du temps</string>
+    <string name="day_tabs_hint">Ajoutez ou modifiez les onglets de groupes de jours en haut de l’emploi du temps. Vous pouvez aussi afficher ou masquer Aujourd’hui et Tout.</string>
+    <string name="show_today_tab_label">Afficher l’onglet Aujourd’hui</string>
+    <string name="show_all_tab_label">Afficher l’onglet Tout</string>
+    <string name="btn_add_day_tab">+ Ajouter un onglet</string>
+    <string name="dialog_add_day_tab_title">Nouvel onglet</string>
+    <string name="dialog_edit_day_tab_title">Modifier l’onglet</string>
+    <string name="day_tab_name_hint">Nom de l’onglet (vide = auto)</string>
+    <string name="day_tab_days_label">Jours</string>
+    <string name="err_day_tab_days">Choisissez au moins un jour</string>
+    <string name="err_day_tab_limit">Vous pouvez avoir jusqu’à %1$d onglets de jours</string>
+    <string name="toast_day_tab_added">Onglet ajouté</string>
+    <string name="toast_day_tab_updated">Onglet mis à jour</string>
+    <string name="toast_day_tab_deleted">Onglet supprimé</string>
+    <string name="btn_edit_day_tab">Modifier</string>
+    <string name="dialog_delete_day_tab_title">Supprimer l’onglet</string>
+    <string name="dialog_delete_day_tab_msg">Supprimer l’onglet %1$s ?</string>
+    <string name="widget_description">L’emploi du temps des enfants aujourd’hui en un coup d’œil</string>
+    <string name="widget_title">Emploi du temps du jour</string>
+    <string name="widget_empty">Aucun événement aujourd’hui</string>
+    <string name="widget_count">%1$d aujourd’hui</string>
+    <string name="widget_more">+%1$d de plus</string>
+    <string name="widget_refresh">Actualiser</string>
+    <string name="widget_open">Ouvrir l’appli</string>
     <string-array name="default_child_names">
         <item>Enfant 1</item>
         <item>Enfant 2</item>

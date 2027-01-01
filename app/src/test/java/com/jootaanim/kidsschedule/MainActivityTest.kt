@@ -156,7 +156,14 @@ class MainActivityTest {
         assertTrue(texts.contains("시간표"))
         assertTrue(texts.contains("설정"))
 
-        // 오늘(월요일) 하루만 든 그리드 1개
+        // v1.0.8 기본 탭 — 오늘(월요일)이 포함된 ‘월·화’ 탭이 먼저 선택된다
+        assertEquals(MainActivity.SEG_MON_TUE, act.segment)
+        assertEquals(1, act.grids.size)
+        assertEquals(listOf(today, today.plusDays(1)), act.grids[0].days)
+        assertEquals(today, act.grids[0].todayDate)
+
+        // ‘오늘’ 탭을 누르면 오늘(월요일) 하루만 든 그리드 1개
+        clickTag(act, "seg_0")
         assertEquals(1, act.grids.size)
         assertEquals(listOf(today), act.grids[0].days)
         assertEquals(today, act.grids[0].todayDate)
@@ -167,7 +174,7 @@ class MainActivityTest {
             assertTrue("legend name $name", texts.contains(name))
         }
         // 사용 안내
-        assertTrue(texts.contains("빈 칸을 눌러 일정 추가 · 블록을 눌러 수정"))
+        assertTrue(texts.any { it.startsWith("빈 칸을 눌러 일정 추가 · 블록을 눌러 수정") })
     }
 
     @Test
@@ -239,6 +246,9 @@ class MainActivityTest {
     fun todaySegment_nextAndPrevWeek_showsSameWeekdayOfThatWeek() {
         AppClock.overrideNow = LocalDateTime.of(2026, 12, 30, 15, 0) // 수요일, 표시 범위(13:00~21:30) 안
         val act = launch()
+        // 수요일이므로 기본 탭은 ‘수~금’ — ‘오늘’ 탭으로 옮겨서 검증한다
+        assertEquals(MainActivity.SEG_WED_FRI, act.segment)
+        clickTag(act, "seg_0")
         val today = LocalDate.parse("2026-12-30")
         assertEquals("12/28 ~ 1/3", textOf(act, "week_range"))
         assertEquals(1, act.grids.size)
@@ -281,8 +291,10 @@ class MainActivityTest {
 
     @Test
     fun todaySegment_weekShift_sharedWithOtherSegments_andTodayTabResetsToThisWeek() {
-        // 2026-12-28 월요일
+        // 2026-12-28 월요일 — 기본 탭은 ‘월·화’
         val act = launch()
+        assertEquals(MainActivity.SEG_MON_TUE, act.segment)
+        clickTag(act, "seg_0")
         assertEquals(listOf(today), act.grids[0].days)
 
         // ‘오늘’ 탭에서 다음 주로 → 그 주의 월요일(2027-01-04)
@@ -434,6 +446,7 @@ class MainActivityTest {
     @Test
     fun redLine_isDrawnOnlyOnToday_atRightPosition_andMovesEveryMinute() {
         val act = launch()
+        clickTag(act, "seg_0")
         layoutAt(act)
         val g = act.grids[0]
         val w = g.width.toFloat()
@@ -517,6 +530,7 @@ class MainActivityTest {
     @Test
     fun afterMidnight_todayViewAndRedLineFollowNewDay() {
         val act = launch()
+        clickTag(act, "seg_0")
         layoutAt(act)
         assertEquals(listOf(LocalDate.parse("2026-12-28")), act.grids[0].days)
         // 자정을 지나 화요일 00:10

@@ -90,16 +90,19 @@ class MainActivity : AppCompatActivity() {
 
         val today = AppClock.today()
         weekStart = ScheduleLogic.weekStart(today)
+        // 첫 화면 기본 탭 — 고정 ‘오늘’이 아니라 오늘 요일이 포함된 요일 묶음 탭(월·화 / 수~금 / 토·일 등).
+        // 매칭되는 탭이 없으면 오늘 → 전체 순으로 폴백한다.
+        segment = defaultSegmentForToday()
         savedInstanceState?.let { st ->
             tab = st.getInt("tab", TAB_SCHEDULE)
-            segment = st.getInt("segment", SEG_TODAY).coerceIn(0, SEG_ALL)
+            segment = st.getInt("segment", segment)
             st.getString("weekStart")?.let { s ->
                 runCatching { LocalDate.parse(s) }.getOrNull()?.let { w -> weekStart = w }
             }
             st.getStringArrayList("hidden")?.let { hiddenCategories.addAll(it) }
         }
-        // 토·일이 숨겨진 상태에서는 ‘토·일’ 탭이 없으므로 선택돼 있으면 ‘오늘’로 안전하게 옮긴다.
-        if (!showWeekend && segment == SEG_SAT_SUN) segment = SEG_TODAY
+        // 설정 변경 등으로 선택된 탭이 사라졌으면 쓸 수 있는 탭으로 안전하게 옮긴다.
+        ensureValidSegment()
 
         setContentView(buildRoot())
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
@@ -131,6 +134,8 @@ class MainActivity : AppCompatActivity() {
     internal fun saveData(newData: KidsScheduleData) {
         data = newData
         store.save(data)
+        ensureValidSegment()
+        ScheduleWidgetProvider.updateAll(this)
     }
 
     internal fun selectTab(index: Int) {
@@ -140,29 +145,42 @@ class MainActivity : AppCompatActivity() {
         render()
     }
 
-    /** 지금 보이는 상단 세그먼트 탭(순서대로의 논리 인덱스). 토·일 숨김이면 4개. */
+    /** 지금 보이는 상단 세그먼트 탭의 슬롯 번호 목록(왼쪽부터). */
     internal fun visibleSegments(): List<Int> =
-        if (showWeekend) listOf(SEG_TODAY, SEG_MON_TUE, SEG_WED_FRI, SEG_SAT_SUN, SEG_ALL)
-        else listOf(SEG_TODAY, SEG_MON_TUE, SEG_WED_FRI, SEG_ALL)
+        ScheduleTabs.visibleTabs(data.settings, showWeekend).map { it.slot }
+
+    /** 오늘 요일이 포함된 첫 번째 요일 묶음 탭(없으면 오늘 → 전체 순 폴백) — 앱 첫 화면 기본 선택. */
+    internal fun defaultSegmentForToday(): Int =
+        ScheduleTabs.defaultSlotForToday(data.settings, showWeekend, AppClock.today().dayOfWeek.value)
+
+    internal fun isSegmentVisible(slot: Int): Boolean =
+        ScheduleTabs.visibleTabs(data.settings, showWeekend).any { it.slot == slot }
+
+    /** 선택된 탭이 없어졌으면(탭 삭제·숨김 등) 오늘 → 전체 → 첫 탭 순으로 안전하게 옮긴다. */
+    internal fun ensureValidSegment() {
+        if (!isSegmentVisible(segment)) {
+            segment = ScheduleTabs.fallbackSlot(data.settings, showWeekend)
+        }
+    }
 
     /** 토·일 표시를 켚다 끈다 — 끄면 상단 토·일 탭과 전체 탭의 토·일 열이 숨겨진다. */
     internal fun applyShowWeekend(show: Boolean) {
         if (showWeekend == show) return
         showWeekend = show
         store.showWeekend = show
-        if (!show && segment == SEG_SAT_SUN) segment = SEG_TODAY
+        if (!isSegmentVisible(segment)) segment = ScheduleTabs.fallbackSlot(data.settings, showWeekend)
         toast(getString(if (show) R.string.toast_weekend_shown else R.string.toast_weekend_hidden))
+        ScheduleWidgetProvider.updateAll(this)
         render()
     }
 
     internal fun selectSegment(index: Int) {
-        if (!showWeekend && index == SEG_SAT_SUN) return
-        val next = index.coerceIn(0, SEG_ALL)
-        val targetWeek = if (next == SEG_TODAY) ScheduleLogic.weekStart(AppClock.today()) else weekStart
+        if (!isSegmentVisible(index)) return
+        val targetWeek = if (index == SEG_TODAY) ScheduleLogic.weekStart(AppClock.today()) else weekStart
         val weekChanged = targetWeek != weekStart
         weekStart = targetWeek
-        if (segment == next && !weekChanged) return
-        segment = next
+        if (segment == index && !weekChanged) return
+        segment = index
         scrollToTopOnRender = true
         render()
     }
@@ -187,17 +205,19 @@ class MainActivity : AppCompatActivity() {
     /** 지금 세그먼트가 보여 줄 날짜들. */
     internal fun segmentDays(): List<LocalDate> {
         val mon = weekStart
-        return when (segment) {
+        val tabs = ScheduleTabs.visibleTabs(data.settings, showWeekend)
+        val todayDateInWeek = mon.plusDays((AppClock.today().dayOfWeek.value - 1).toLong())
+        val entry = tabs.firstOrNull { it.slot == segment }
+            ?: tabs.firstOrNull { it.slot == ScheduleTabs.fallbackSlot(data.settings, showWeekend) }
+            ?: return listOf(todayDateInWeek)
+        return when (entry.kind) {
             // ‘오늘’ 보기 — 지금 보고 있는 주(weekStart)에서 오늘과 같은 요일.
             // 이번 주면 오늘 그대로이고, ‘>’/‘<’로 주차를 옮기면 그 주의 같은 요일을 보여 준다.
-            SEG_TODAY -> listOf(mon.plusDays((AppClock.today().dayOfWeek.value - 1).toLong()))
-            SEG_MON_TUE -> listOf(mon, mon.plusDays(1))
-            SEG_WED_FRI -> listOf(mon.plusDays(2), mon.plusDays(3), mon.plusDays(4))
-            // ‘토·일’ 보기 — 그 주의 토요일·일요일 2일을 ‘월·화’와 같은 2요일 카드 한 장에 나란히.
-            // (토·일 숨김 상태에서는 이 탭이 없으므로 도달하지 않지만, 방어적으로 월~금을 보여 준다.)
-            SEG_SAT_SUN -> if (showWeekend) listOf(mon.plusDays(5), mon.plusDays(6)) else ScheduleLogic.weekdayDates(mon)
-            // ‘전체’ 보기 — 월~일 7요일(토·일 숨김 시 월~금 5요일)을 일정 유무와 관계없이 모두 보여 준다(한 카드에 나란히).
-            else -> if (showWeekend) ScheduleLogic.weekDates(mon) else ScheduleLogic.weekdayDates(mon)
+            ScheduleTabs.Kind.TODAY -> listOf(todayDateInWeek)
+            // 요일 묶음 탭(기본 월·화 / 수~금 / 토·일, 사용자 추가 탭) — 그 탭의 요일들을 월요일부터 차례로.
+            ScheduleTabs.Kind.DAY_TAB -> ScheduleTabs.datesForTabDays(entry.days, mon)
+            // ‘전체’ 보기 — 월~일 7요일(토·일 숨김 시 월~금 5요일)을 한 카드에 나란히.
+            ScheduleTabs.Kind.ALL -> ScheduleTabs.datesForTabDays(entry.days, mon)
         }
     }
 
@@ -270,6 +290,8 @@ class MainActivity : AppCompatActivity() {
         refreshClock()
         startTicker()
         bannerAdView?.resume()
+        // 홈 화면 위젯이 날짜·남은 일정을 최신으로 보여 주도록 함께 갱신한다.
+        ScheduleWidgetProvider.updateAll(this)
     }
 
     override fun onPause() {
@@ -287,13 +309,8 @@ class MainActivity : AppCompatActivity() {
 
     // ───────────────────────── 공유 / 이미지 저장 ─────────────────────────
 
-    internal fun segmentLabel(): String = when (segment) {
-        SEG_TODAY -> getString(R.string.seg_today)
-        SEG_MON_TUE -> getString(R.string.seg_mon_tue)
-        SEG_WED_FRI -> getString(R.string.seg_wed_fri)
-        SEG_SAT_SUN -> getString(R.string.seg_sat_sun)
-        else -> getString(R.string.seg_all)
-    }
+    internal fun segmentLabel(): String =
+        ScheduleTabs.labelForSlot(this, data.settings, showWeekend, segment) ?: getString(R.string.seg_today)
 
     /** 지금 보고 있는 시간표를 PNG 비트맵으로 만든다. */
     internal fun renderShareBitmap(): android.graphics.Bitmap = ShareCardRenderer.render(
@@ -608,6 +625,179 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    // ───────────────────────── 드래그로 일정 옮기기 ─────────────────────────
+
+    /** 그리드에서 블록을 끌어 놓았을 때 — 15분 스냅·표시 범위 클램프·길이 유지로 저장하고 다시 그린다. */
+    internal fun moveEventByDrag(event: ScheduleEvent, targetDate: LocalDate, startMin: Int) {
+        val res = EventDrag.moveTo(
+            data = data,
+            eventId = event.id,
+            targetDate = targetDate,
+            startMin = startMin,
+            rangeStartMin = data.settings.dayStartMin,
+            rangeEndMin = data.settings.dayEndMin,
+        ) ?: return
+        if (!res.moved) return
+        saveData(res.data)
+        render()
+        val msg = if (res.pickupClamped || res.dropoffClamped) {
+            getString(R.string.toast_event_moved_pickup_clamped)
+        } else {
+            getString(R.string.toast_event_moved)
+        }
+        toast(msg)
+    }
+
+    // ───────────────────────── 요일 묶음 탭 설정 ─────────────────────────
+
+    internal fun requestAddDayTab() {
+        if (data.settings.dayTabs.size >= ScheduleSettings.MAX_DAY_TABS) {
+            toast(getString(R.string.err_day_tab_limit, ScheduleSettings.MAX_DAY_TABS))
+            return
+        }
+        showDayTabDialog(tab = null)
+    }
+
+    internal fun requestEditDayTab(tab: DayTab) {
+        showDayTabDialog(tab)
+    }
+
+    internal fun requestDeleteDayTab(tab: DayTab) {
+        val label = dayTabLabel(this, tab)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_delete_day_tab_title)
+            .setMessage(getString(R.string.dialog_delete_day_tab_msg, label))
+            .setPositiveButton(R.string.btn_delete) { _, _ ->
+                saveData(ScheduleMutations.deleteDayTab(data, tab.id))
+                toast(getString(R.string.toast_day_tab_deleted))
+                render()
+            }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
+    }
+
+    /** 요일 묶음 탭 추가·수정 다이얼로그 — 탭 이름(비우면 자동) + 월~일 요일 선택(1개 이상). */
+    internal fun showDayTabDialog(tab: DayTab?) {
+        val isEdit = tab != null
+        val selectedDays = HashSet<Int>(tab?.days ?: emptySet())
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22f), dp(8f), dp(22f), dp(4f))
+        }
+        box.addView(
+            styledText(getString(R.string.day_tab_name_hint), 12.5f, col(R.color.text_secondary), bold = true).apply {
+                setPadding(dp(2f), 0, 0, dp(6f))
+            }
+        )
+        val nameEdit = android.widget.EditText(this).apply {
+            setText(tab?.customName ?: "")
+            hint = daySummaryLabel(this@MainActivity, selectedDays.takeIf { it.isNotEmpty() } ?: setOf(1))
+            setSingleLine(true)
+            tag = "edit_day_tab_name"
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTextColor(col(R.color.text_primary))
+            setHintTextColor(col(R.color.text_muted))
+            setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
+            background = rounded(col(R.color.fill), 12f)
+        }
+        box.addView(nameEdit, matchWrap())
+
+        box.addView(
+            styledText(getString(R.string.day_tab_days_label), 12.5f, col(R.color.text_secondary), bold = true).apply {
+                setPadding(dp(2f), dp(14f), 0, dp(8f))
+            }
+        )
+        val dayRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            tag = "edit_day_tab_days_row"
+        }
+        val dayChips = HashMap<Int, TextView>()
+        fun refreshChips() {
+            for ((dow, chip) in dayChips) {
+                val sel = dow in selectedDays
+                chip.setTextColor(col(if (sel) R.color.white else R.color.text_secondary))
+                chip.typeface = if (sel) boldTypeface() else mediumTypeface()
+                chip.background = if (sel) rounded(col(R.color.indigo), 11f) else rounded(col(R.color.fill), 11f)
+                chip.isSelected = sel
+            }
+            if (nameEdit.text.isNullOrEmpty()) {
+                nameEdit.hint = daySummaryLabel(this@MainActivity, selectedDays.takeIf { it.isNotEmpty() } ?: setOf(1))
+            }
+        }
+        for (dow in 1..7) {
+            val chip = TextView(this).apply {
+                text = Formats.weekdayNarrow(java.time.DayOfWeek.of(dow))
+                gravity = android.view.Gravity.CENTER
+                includeFontPadding = false
+                isClickable = true
+                isFocusable = true
+                tag = "edit_day_tab_day_$dow"
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                setOnClickListener {
+                    if (!selectedDays.add(dow)) selectedDays.remove(dow)
+                    refreshChips()
+                }
+            }
+            dayChips[dow] = chip
+            dayRow.addView(
+                chip,
+                LinearLayout.LayoutParams(0, dp(36f), 1f).apply { leftMargin = if (dow == 1) 0 else dp(4f) },
+            )
+        }
+        refreshChips()
+        box.addView(dayRow, matchWrap())
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(if (isEdit) R.string.dialog_edit_day_tab_title else R.string.dialog_add_day_tab_title)
+            .setView(box)
+            .setPositiveButton(R.string.btn_save, null)
+            .setNegativeButton(R.string.btn_cancel, null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                if (selectedDays.isEmpty()) {
+                    toast(getString(R.string.err_day_tab_days))
+                    return@setOnClickListener
+                }
+                val rawName = nameEdit.text.toString()
+                val next: KidsScheduleData?
+                val msgRes: Int
+                if (tab == null) {
+                    next = ScheduleMutations.addDayTab(data, rawName, selectedDays)
+                    msgRes = R.string.toast_day_tab_added
+                    if (next == null) {
+                        toast(getString(R.string.err_day_tab_limit, ScheduleSettings.MAX_DAY_TABS))
+                        return@setOnClickListener
+                    }
+                } else {
+                    next = ScheduleMutations.updateDayTab(data, tab.id, rawName, selectedDays)
+                    msgRes = R.string.toast_day_tab_updated
+                    if (next == null) {
+                        toast(getString(R.string.err_day_tab_days))
+                        return@setOnClickListener
+                    }
+                }
+                saveData(next)
+                toast(getString(msgRes))
+                dialog.dismiss()
+                render()
+            }
+        }
+        dialog.show()
+    }
+
+    internal fun setShowTodayTab(show: Boolean) {
+        if (data.settings.showTodayTab == show) return
+        saveData(ScheduleMutations.setShowTodayTab(data, show))
+        render()
+    }
+
+    internal fun setShowAllTab(show: Boolean) {
+        if (data.settings.showAllTab == show) return
+        saveData(ScheduleMutations.setShowAllTab(data, show))
+        render()
+    }
+
     internal fun confirmReseedSample() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.dialog_reseed_title)
@@ -820,11 +1010,11 @@ class MainActivity : AppCompatActivity() {
         const val TAB_SCHEDULE = 0
         const val TAB_SETTINGS = 1
 
-        const val SEG_TODAY = 0
-        const val SEG_MON_TUE = 1
-        const val SEG_WED_FRI = 2
-        const val SEG_SAT_SUN = 3
-        const val SEG_ALL = 4
+        const val SEG_TODAY = ScheduleTabs.SLOT_TODAY
+        const val SEG_MON_TUE = ScheduleTabs.SLOT_MON_TUE
+        const val SEG_WED_FRI = ScheduleTabs.SLOT_WED_FRI
+        const val SEG_SAT_SUN = ScheduleTabs.SLOT_SAT_SUN
+        const val SEG_ALL = ScheduleTabs.SLOT_ALL
 
         /** 1분마다 현재 시간 줄 갱신 */
         const val TICK_MS = 60_000L

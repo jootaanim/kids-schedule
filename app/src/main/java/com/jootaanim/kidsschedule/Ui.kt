@@ -126,12 +126,17 @@ fun Context.pillButton(
     setPadding(dp(hPadDp), 0, dp(hPadDp), 0)
 }
 
-/** 팔레트 키 → 배경/글자/선 색상. 기본 카테고리 id 도 그대로 팔레트 키로 쓴다. */
+/** 팔레트 키 → 배경/글자/선 색상. 기본 카테고리 id 도 그대로 팔레트 키로 쓴다(총 10색). */
 fun categoryBgRes(id: String): Int = when (id) {
     "school" -> R.color.cat_school_bg
     "study" -> R.color.cat_study_bg
     "online" -> R.color.cat_online_bg
     "sport" -> R.color.cat_sport_bg
+    "rose" -> R.color.cat_rose_bg
+    "violet" -> R.color.cat_violet_bg
+    "teal" -> R.color.cat_teal_bg
+    "sky" -> R.color.cat_sky_bg
+    "lime" -> R.color.cat_lime_bg
     else -> R.color.cat_other_bg
 }
 
@@ -140,6 +145,11 @@ fun categoryFgRes(id: String): Int = when (id) {
     "study" -> R.color.cat_study_fg
     "online" -> R.color.cat_online_fg
     "sport" -> R.color.cat_sport_fg
+    "rose" -> R.color.cat_rose_fg
+    "violet" -> R.color.cat_violet_fg
+    "teal" -> R.color.cat_teal_fg
+    "sky" -> R.color.cat_sky_fg
+    "lime" -> R.color.cat_lime_fg
     else -> R.color.cat_other_fg
 }
 
@@ -148,6 +158,11 @@ fun categoryLineRes(id: String): Int = when (id) {
     "study" -> R.color.cat_study_line
     "online" -> R.color.cat_online_line
     "sport" -> R.color.cat_sport_line
+    "rose" -> R.color.cat_rose_line
+    "violet" -> R.color.cat_violet_line
+    "teal" -> R.color.cat_teal_line
+    "sky" -> R.color.cat_sky_line
+    "lime" -> R.color.cat_lime_line
     else -> R.color.cat_other_line
 }
 

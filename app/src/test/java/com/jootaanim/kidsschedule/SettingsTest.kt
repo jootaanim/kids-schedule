@@ -259,8 +259,9 @@ class SettingsTest {
         assertEquals(20, act.data.events.size)
         assertEquals(2, act.data.children.size)
         assertEquals("샘플 데이터를 채웠어요", ShadowToast.getTextOfLatestToast())
-        // 시간표 화면에 샘플 일정이 보인다
+        // 시간표 화면에 샘플 일정이 보인다 — ‘오늘’ 탭에서 오늘 하루
         clickTag(act, "tab_schedule")
+        clickTag(act, "seg_0")
         assertEquals(listOf(LocalDateTime.of(2026, 12, 28, 15, 45).toLocalDate()), act.grids[0].days)
     }
 
@@ -315,7 +316,7 @@ class SettingsTest {
     @Test
     fun infoCard_versionNoticesAndPrivacyPolicy() {
         val act = openSettings()
-        assertEquals("v1.0.7", textOf(act, "app_version"))
+        assertEquals("v1.0.8", textOf(act, "app_version"))
         val local = (requireTag(act, "local_only_notice") as TextView).text.toString()
         assertTrue(local.contains("이 기기에만 저장"))
         val admob = (requireTag(act, "admob_notice") as TextView).text.toString()

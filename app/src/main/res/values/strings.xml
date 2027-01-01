@@ -3,7 +3,7 @@
 <resources>
     <string name="privacy_policy_url" translatable="false">https://jootaanim.github.io/kids-schedule/privacy-policy.html</string>
     <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/7641733861</string>
-    <string name="app_version_label" translatable="false">v1.0.7</string>
+    <string name="app_version_label" translatable="false">v1.0.8</string>
     <string name="app_name">Simple Kids Schedule</string>
     <string name="tab_schedule">Schedule</string>
     <string name="tab_settings">Settings</string>
@@ -24,7 +24,7 @@
     <string name="cat_sport">Arts &amp; sports</string>
     <string name="cat_other">Other</string>
     <string name="legend_toggle_hint">Tap a category to show or hide it</string>
-    <string name="schedule_hint">Tap an empty spot to add an event · Tap a block to edit</string>
+    <string name="schedule_hint">Tap an empty spot to add · Tap a block to edit · Press and hold a block to move it</string>
     <string name="time_slot_format">%1$s~%2$s</string>
     <string name="time_end_only">~%1$s</string>
     <string name="time_start_only">%1$s~</string>
@@ -103,7 +103,7 @@
     <string name="toast_weekend_hidden">Weekends hidden</string>
     <string name="toast_weekend_shown">Weekends shown</string>
     <string name="section_categories">Categories</string>
-    <string name="categories_hint">Rename the default categories or add your own. Categories you add can be deleted.</string>
+    <string name="categories_hint">Rename or recolor the default categories, or add your own. Categories you add can be deleted.</string>
     <string name="toast_category_renamed">Category name changed</string>
     <string name="btn_add_category">+ Add</string>
     <string name="btn_add_category_full">+ Add category</string>
@@ -146,6 +146,47 @@
     <string name="toast_share_failed">Couldn’t share the image</string>
     <string name="share_chooser_title">Share timetable</string>
     <string name="share_file_subject">Kids schedule</string>
+    <string name="palette_school">Gray</string>
+    <string name="palette_study">Yellow</string>
+    <string name="palette_online">Green</string>
+    <string name="palette_sport">Blue</string>
+    <string name="palette_other">Orange</string>
+    <string name="palette_rose">Rose</string>
+    <string name="palette_violet">Purple</string>
+    <string name="palette_teal">Teal</string>
+    <string name="palette_sky">Sky</string>
+    <string name="palette_lime">Lime</string>
+    <string name="category_color_title">Category color</string>
+    <string name="btn_color">Color</string>
+    <string name="toast_category_color_changed">Category color changed</string>
+    <string name="category_color_dialog_hint">Pick a color for %1$s</string>
+    <string name="drag_move_label">%1$s %2$s~%3$s</string>
+    <string name="toast_event_moved">Event moved</string>
+    <string name="toast_event_moved_pickup_clamped">Event moved · Pickup/drop-off times were adjusted to fit the day</string>
+    <string name="section_day_tabs">Timetable tabs</string>
+    <string name="day_tabs_hint">Add or edit the weekday group tabs at the top of the timetable. You can also show or hide Today and All.</string>
+    <string name="show_today_tab_label">Show Today tab</string>
+    <string name="show_all_tab_label">Show All tab</string>
+    <string name="btn_add_day_tab">+ Add tab</string>
+    <string name="dialog_add_day_tab_title">New tab</string>
+    <string name="dialog_edit_day_tab_title">Edit tab</string>
+    <string name="day_tab_name_hint">Tab name (blank = auto)</string>
+    <string name="day_tab_days_label">Days</string>
+    <string name="err_day_tab_days">Pick at least one day</string>
+    <string name="err_day_tab_limit">You can have up to %1$d weekday tabs</string>
+    <string name="toast_day_tab_added">Tab added</string>
+    <string name="toast_day_tab_updated">Tab updated</string>
+    <string name="toast_day_tab_deleted">Tab deleted</string>
+    <string name="btn_edit_day_tab">Edit</string>
+    <string name="dialog_delete_day_tab_title">Delete tab</string>
+    <string name="dialog_delete_day_tab_msg">Delete the %1$s tab?</string>
+    <string name="widget_description">Today’s kids schedule at a glance</string>
+    <string name="widget_title">Today’s schedule</string>
+    <string name="widget_empty">No events today</string>
+    <string name="widget_count">%1$d today</string>
+    <string name="widget_more">+%1$d more</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_open">Open app</string>
     <string-array name="default_child_names">
         <item>Kid 1</item>
         <item>Kid 2</item>

@@ -21,7 +21,7 @@
     <string name="cat_sport">Kunst &amp; Sport</string>
     <string name="cat_other">Sonstiges</string>
     <string name="legend_toggle_hint">Kategorie antippen zum Ein-/Ausblenden</string>
-    <string name="schedule_hint">Leere Stelle antippen zum Hinzufügen · Block antippen zum Bearbeiten</string>
+    <string name="schedule_hint">Leere Stelle tippen zum Hinzufügen · Block tippen zum Bearbeiten · Block gedrückt halten zum Verschieben</string>
     <string name="time_slot_format">%1$s~%2$s</string>
     <string name="time_end_only">~%1$s</string>
     <string name="time_start_only">%1$s~</string>
@@ -100,7 +100,7 @@
     <string name="toast_weekend_hidden">Wochenenden ausgeblendet</string>
     <string name="toast_weekend_shown">Wochenenden eingeblendet</string>
     <string name="section_categories">Kategorien</string>
-    <string name="categories_hint">Standardkategorien umbenennen oder eigene hinzufügen. Hinzugefügte Kategorien lassen sich löschen.</string>
+    <string name="categories_hint">Benenne die Standardkategorien um oder ändere ihre Farbe, oder füge eigene hinzu. Eigene Kategorien kannst du löschen.</string>
     <string name="toast_category_renamed">Kategorie umbenannt</string>
     <string name="btn_add_category">+ Hinzufügen</string>
     <string name="btn_add_category_full">+ Kategorie hinzufügen</string>
@@ -143,6 +143,47 @@
     <string name="toast_share_failed">Bild konnte nicht geteilt werden</string>
     <string name="share_chooser_title">Stundenplan teilen</string>
     <string name="share_file_subject">Kinder-Stundenplan</string>
+    <string name="palette_school">Grau</string>
+    <string name="palette_study">Gelb</string>
+    <string name="palette_online">Grün</string>
+    <string name="palette_sport">Blau</string>
+    <string name="palette_other">Orange</string>
+    <string name="palette_rose">Rosé</string>
+    <string name="palette_violet">Violett</string>
+    <string name="palette_teal">Petrol</string>
+    <string name="palette_sky">Himmelblau</string>
+    <string name="palette_lime">Limette</string>
+    <string name="category_color_title">Kategoriefarbe</string>
+    <string name="btn_color">Farbe</string>
+    <string name="toast_category_color_changed">Kategoriefarbe geändert</string>
+    <string name="category_color_dialog_hint">Wähle eine Farbe für %1$s</string>
+    <string name="drag_move_label">%1$s %2$s~%3$s</string>
+    <string name="toast_event_moved">Termin verschoben</string>
+    <string name="toast_event_moved_pickup_clamped">Termin verschoben · Abhol- und Bringzeiten wurden an den Tag angepasst</string>
+    <string name="section_day_tabs">Zeitplan-Tabs</string>
+    <string name="day_tabs_hint">Füge Wochentagsgruppen-Tabs oben im Zeitplan hinzu oder bearbeite sie. Auch Heute und Alle lassen sich ein-/ausblenden.</string>
+    <string name="show_today_tab_label">Heute-Tab anzeigen</string>
+    <string name="show_all_tab_label">Alle-Tab anzeigen</string>
+    <string name="btn_add_day_tab">+ Tab hinzufügen</string>
+    <string name="dialog_add_day_tab_title">Neuer Tab</string>
+    <string name="dialog_edit_day_tab_title">Tab bearbeiten</string>
+    <string name="day_tab_name_hint">Tab-Name (leer = automatisch)</string>
+    <string name="day_tab_days_label">Tage</string>
+    <string name="err_day_tab_days">Wähle mindestens einen Tag</string>
+    <string name="err_day_tab_limit">Du kannst bis zu %1$d Wochentags-Tabs haben</string>
+    <string name="toast_day_tab_added">Tab hinzugefügt</string>
+    <string name="toast_day_tab_updated">Tab aktualisiert</string>
+    <string name="toast_day_tab_deleted">Tab gelöscht</string>
+    <string name="btn_edit_day_tab">Bearbeiten</string>
+    <string name="dialog_delete_day_tab_title">Tab löschen</string>
+    <string name="dialog_delete_day_tab_msg">Tab „%1$s“ löschen?</string>
+    <string name="widget_description">Der heutige Kinderplan auf einen Blick</string>
+    <string name="widget_title">Heutiger Plan</string>
+    <string name="widget_empty">Heute keine Termine</string>
+    <string name="widget_count">Heute %1$d</string>
+    <string name="widget_more">+%1$d weitere</string>
+    <string name="widget_refresh">Aktualisieren</string>
+    <string name="widget_open">App öffnen</string>
     <string-array name="default_child_names">
         <item>Kind 1</item>
         <item>Kind 2</item>

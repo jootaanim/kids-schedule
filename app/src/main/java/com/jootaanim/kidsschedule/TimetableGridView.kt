@@ -8,8 +8,10 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.AttributeSet
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import java.time.LocalDate
 
 /** 하루(또는 여러 날)의 요일 그룹 위치. */
@@ -39,6 +41,21 @@ data class NowLineGeo(
     val left: Float,
     val right: Float,
     val y: Float,
+)
+
+/** 드래그 중인 블록과 놓을 목표 칸 정보(화면 표시·테스트용). */
+data class DragPreview(
+    val event: ScheduleEvent,
+    val block: BlockGeo,
+    val targetDayIndex: Int,
+    val targetDate: LocalDate,
+    /** 목표 시작 시각(15분 스냅·표시 범위 클램프 완료). */
+    val startMin: Int,
+    val endMin: Int,
+    val touchX: Float,
+    val touchY: Float,
+    val grabDx: Float,
+    val grabDy: Float,
 )
 
 /**
@@ -96,6 +113,14 @@ class TimetableGridView @JvmOverloads constructor(
 
     var onEventTap: ((ScheduleEvent) -> Unit)? = null
     var onSlotTap: ((LocalDate, Child, Int) -> Unit)? = null
+
+    /** 블록을 길게 눌러 드래그한 뒤 놓았을 때 — (옮길 일정, 놓은 날짜, 스냅된 시작 시각(분)). */
+    var onEventMove: ((ScheduleEvent, LocalDate, Int) -> Unit)? = null
+
+    /** 드래그 중이면 현재 드래그 상태(아니면 null). 테스트에서 상태 확인·미리보기 그리기에 쓴다. */
+    internal var dragPreview: DragPreview? = null
+        private set
+    internal val isDragging: Boolean get() = dragPreview != null
 
     private val density: Float get() = resources.displayMetrics.density
     private fun dpf(v: Float): Float = v * density
@@ -457,6 +482,9 @@ class TimetableGridView @JvmOverloads constructor(
             canvas.drawCircle(cx, nl.y, dotR, fillPaint.apply { color = red })
         }
 
+        // 9) 드래그 중이면 목표 칸 하이라이트 + 시각 칩 + 반투명 플로팅 미리보기
+        drawDragOverlay(canvas, groups, childRects, gutter, rowH, gridTop, h, w)
+
         canvas.restore()
 
         // 카드 테두리
@@ -477,6 +505,21 @@ class TimetableGridView @JvmOverloads constructor(
             textAlign = Paint.Align.LEFT
         }
 
+    /** 일반 블록의 자동 맞춤 글자 배치(제목·시간·승차/하차). */
+    internal fun fittedLayoutFor(b: BlockGeo): FittedBlockLayout {
+        val innerW = b.rect.width() - dpf(4f)
+        val innerH = b.rect.height() - dpf(2f)
+        return BlockAutoFit.layout(
+            title = b.event.title,
+            timeLabel = Formats.eventTimeLabel(b.event.startMin, b.event.endMin, b.clipTop, b.clipBottom),
+            subLabel = Formats.pickupDropoffLabel(b.event.pickupMin, b.event.dropoffMin),
+            innerW = innerW,
+            innerH = innerH,
+            pxPerSp = density,
+            measure = { text, sp, bold -> measureCompact(text, sp, bold) },
+        )
+    }
+
     private fun drawBlock(canvas: Canvas, b: BlockGeo, d: KidsScheduleData) {
         val r = b.rect
         val bg = col(categoryBgRes(d, b.event.categoryId))
@@ -489,63 +532,120 @@ class TimetableGridView @JvmOverloads constructor(
         linePaint.strokeWidth = dpf(1f)
         canvas.drawRoundRect(r, radius, radius, linePaint)
 
-        val laneW = r.width()
-        val innerW = laneW - dpf(4f)
-        if (innerW <= 0f) return
+        val innerW = r.width() - dpf(4f)
         val innerH = r.height() - dpf(2f)
-        val titleSp: Float
-        val timeSp: Float
-        val subSp: Float
-        when {
-            laneW >= dpf(110f) -> { titleSp = 11f; timeSp = 9.8f; subSp = 8.8f }
-            laneW >= dpf(75f) -> { titleSp = 10f; timeSp = 9f; subSp = 8.2f }
-            else -> { titleSp = 9f; timeSp = 8f; subSp = 7.6f }
-        }
-        val titlePaint = paintFor(dpf(titleSp), fg, true).apply { textAlign = Paint.Align.CENTER }
-        val timePaint = paintFor(dpf(timeSp), fg, false).apply { textAlign = Paint.Align.CENTER }
-        val subPaint = paintFor(dpf(subSp), fg, false).apply { textAlign = Paint.Align.CENTER }
-        timePaint.color = withAlpha(fg, 0.88f)
-        subPaint.color = withAlpha(fg, 0.95f)
+        if (innerW <= 0f || innerH <= 0f) return
+        val layout = fittedLayoutFor(b)
+        if (layout.titleLines.isEmpty()) return
 
-        val titleLineH = titlePaint.textSize * 1.18f
-        val timeLineH = timePaint.textSize * 1.22f
-        val subLineH = subPaint.textSize * 1.18f
+        val titlePaint = paintFor(dpf(layout.titleSp), fg, true).apply { textAlign = Paint.Align.CENTER }
+        val timePaint = paintFor(dpf(layout.timeSp), withAlpha(fg, 0.88f), false).apply { textAlign = Paint.Align.CENTER }
+        val subPaint = paintFor(dpf(layout.subSp), withAlpha(fg, 0.95f), false).apply { textAlign = Paint.Align.CENTER }
 
-        val timeLabel = Formats.eventTimeLabel(b.event.startMin, b.event.endMin, b.clipTop, b.clipBottom)
-        val subLabel = Formats.pickupDropoffLabel(b.event.pickupMin, b.event.dropoffMin)
-
-        val titleLines = breakLines(b.event.title, titlePaint, innerW, 2)
-        val timeLines = if (timeLabel.isNotEmpty()) breakLines(timeLabel, timePaint, innerW, 1) else emptyList()
-        val subLines = if (subLabel != null) breakLines(subLabel, subPaint, innerW, 2) else emptyList()
-
-        fun totalHeight(t: List<String>, tm: List<String>, s: List<String>): Float =
-            t.size * titleLineH + tm.size * timeLineH + s.size * subLineH
-
-        var tLines = titleLines
-        var tmLines = timeLines
-        var sLines = subLines
-        // 높이에 맞게 뒤에서부터 덜어 낸다: 승차/하차 → 시간 → 제목 1줄.
-        while (totalHeight(tLines, tmLines, sLines) > innerH && sLines.isNotEmpty()) sLines = emptyList()
-        while (totalHeight(tLines, tmLines, sLines) > innerH && tmLines.isNotEmpty() && tLines.size > 1) tmLines = emptyList()
-        if (totalHeight(tLines, tmLines, sLines) > innerH && tLines.size > 1) tLines = tLines.take(1)
-        if (totalHeight(tLines, tmLines, sLines) > innerH) tmLines = emptyList()
-        if (totalHeight(tLines, tmLines, sLines) > innerH && sLines.isNotEmpty()) sLines = emptyList()
-
-        val total = totalHeight(tLines, tmLines, sLines)
-        var y = r.top + dpf(1f) + ((innerH - total) / 2f).coerceAtLeast(0f)
+        val titleLineH = titlePaint.textSize * BlockAutoFit.TITLE_LINE_FACTOR
+        val timeLineH = timePaint.textSize * BlockAutoFit.TIME_LINE_FACTOR
+        val subLineH = subPaint.textSize * BlockAutoFit.SUB_LINE_FACTOR
+        val total = layout.titleLines.size * titleLineH +
+            layout.timeLines.size * timeLineH +
+            layout.subLines.size * subLineH
+        val startY = r.top + dpf(1f) + ((innerH - total) / 2f).coerceAtLeast(0f)
         val cx = (r.left + r.right) / 2f
-        for (line in tLines) {
-            canvas.drawText(line, cx, y + titleLineH / 2f - (titlePaint.ascent() + titlePaint.descent()) / 2f, titlePaint)
+
+        // 글자가 블록 밖으로 절대 넘지 않도록 블록 사각형 안으로 잘라 그린다.
+        canvas.save()
+        canvas.clipRect(r)
+        var y = startY
+        for (lineText in layout.titleLines) {
+            canvas.drawText(lineText, cx, y + titleLineH / 2f - (titlePaint.ascent() + titlePaint.descent()) / 2f, titlePaint)
             y += titleLineH
         }
-        for (line in tmLines) {
-            canvas.drawText(line, cx, y + timeLineH / 2f - (timePaint.ascent() + timePaint.descent()) / 2f, timePaint)
+        for (lineText in layout.timeLines) {
+            canvas.drawText(lineText, cx, y + timeLineH / 2f - (timePaint.ascent() + timePaint.descent()) / 2f, timePaint)
             y += timeLineH
         }
-        for (line in sLines) {
-            canvas.drawText(line, cx, y + subLineH / 2f - (subPaint.ascent() + subPaint.descent()) / 2f, subPaint)
+        for (lineText in layout.subLines) {
+            canvas.drawText(lineText, cx, y + subLineH / 2f - (subPaint.ascent() + subPaint.descent()) / 2f, subPaint)
             y += subLineH
         }
+        canvas.restore()
+    }
+
+    // ───────────────────────── 드래그 시각 피드백 ─────────────────────────
+
+    private fun drawDragOverlay(
+        canvas: Canvas,
+        groups: List<DayGroupGeo>,
+        childRects: List<List<RectF>>,
+        gutter: Float,
+        rowH: Float,
+        gridTop: Float,
+        h: Float,
+        w: Float,
+    ) {
+        val p = dragPreview ?: return
+        val d = data ?: return
+        if (groups.isEmpty() || p.targetDayIndex !in groups.indices) return
+        val indigo = col(R.color.indigo)
+        val span = (dayEndMin - dayStartMin).coerceAtLeast(1)
+        val g = groups[p.targetDayIndex]
+
+        // 1) 목표 요일 칸 전체 옅은 강조
+        fillPaint.color = withAlpha(indigo, 0.08f)
+        canvas.drawRect(g.left, gridTop, g.right, h, fillPaint)
+
+        // 2) 놓을 자리(아이 컬럼 × 스냅된 시간 칸) 하이라이트
+        val cols = childRects.getOrNull(p.targetDayIndex)
+        val ci = p.block.childIndex.coerceIn(0, (cols?.size ?: 1).coerceAtLeast(1) - 1)
+        val col = cols?.getOrNull(ci)
+        val top = gridTop + ((p.startMin - dayStartMin).toFloat() / span) * (rows * rowH)
+        val bottom = gridTop + ((p.endMin - dayStartMin).toFloat() / span) * (rows * rowH)
+        val targetRect = if (col != null) {
+            RectF(col.left + dpf(1.5f), top + dpf(1f), col.right - dpf(1.5f), bottom - dpf(1f))
+        } else {
+            RectF(g.left + dpf(2f), top + dpf(1f), g.right - dpf(2f), bottom - dpf(1f))
+        }
+        val radius = dpf(if (isCompactWeek) COMPACT_BLOCK_RADIUS else BLOCK_RADIUS)
+        fillPaint.color = withAlpha(indigo, 0.16f)
+        canvas.drawRoundRect(targetRect, radius, radius, fillPaint)
+        linePaint.color = indigo
+        linePaint.strokeWidth = dpf(1.6f)
+        linePaint.style = Paint.Style.STROKE
+        canvas.drawRoundRect(targetRect, radius, radius, linePaint)
+
+        // 3) 손가락을 따라오는 반투명 플로팅 미리보기 블록
+        val bw = p.block.rect.width()
+        val bh = p.block.rect.height()
+        var left = p.touchX - p.grabDx
+        var topF = p.touchY - p.grabDy
+        left = left.coerceIn(0f, (w - bw).coerceAtLeast(0f))
+        topF = topF.coerceIn(0f, (h - bh).coerceAtLeast(0f))
+        val floating = p.block.copy(rect = RectF(left, topF, left + bw, topF + bh))
+        val layer = runCatching { canvas.saveLayerAlpha(left, topF, left + bw, topF + bh, 215) }.getOrDefault(-1)
+        if (layer < 0) canvas.save()
+        if (isCompactWeek) drawBlockCompact(canvas, floating) else drawBlock(canvas, floating, d)
+        canvas.restore()
+        linePaint.color = indigo
+        linePaint.strokeWidth = dpf(1.4f)
+        canvas.drawRoundRect(floating.rect, radius, radius, linePaint)
+
+        // 4) 이동할 시각 칩(예: “월 15:30~16:30”) — 목표 칸 위/안쪽에 표시
+        val dayLabel = weekdayShortIn(context, p.targetDate.dayOfWeek.value)
+        val label = context.getString(R.string.drag_move_label, dayLabel, ScheduleLogic.clock24(p.startMin), ScheduleLogic.clock24(p.endMin))
+        val textPaintChip = paintFor(dpf(11f), Color.WHITE, true)
+        val padH = dpf(8f)
+        val chipH = dpf(22f)
+        val textW = textPaintChip.measureText(label)
+        val chipW = textW + padH * 2
+        val cx = (targetRect.left + targetRect.right) / 2f
+        var chipLeft = (cx - chipW / 2f).coerceIn(dpf(2f), (w - chipW - dpf(2f)).coerceAtLeast(dpf(2f)))
+        var chipTop = targetRect.top - chipH - dpf(2f)
+        if (chipTop < gridTop + dpf(1f)) chipTop = targetRect.top + dpf(2f)
+        chipTop = chipTop.coerceIn(gridTop + dpf(1f), (h - chipH - dpf(1f)).coerceAtLeast(gridTop + dpf(1f)))
+        val chipRect = RectF(chipLeft, chipTop, chipLeft + chipW, chipTop + chipH)
+        fillPaint.color = indigo
+        canvas.drawRoundRect(chipRect, chipH / 2f, chipH / 2f, fillPaint)
+        val base = chipTop + chipH / 2f - (textPaintChip.ascent() + textPaintChip.descent()) / 2f
+        canvas.drawText(label, chipLeft + padH, base, textPaintChip)
     }
 
     private fun withAlpha(color: Int, alpha: Float): Int {
@@ -609,6 +709,8 @@ class TimetableGridView @JvmOverloads constructor(
         val total = layout.titleLines.size * titleLineH + layout.timeLines.size * timeLineH + layout.subLines.size * subLineH
         var y = r.top + dpf(0.25f) + ((innerH - total) / 2f).coerceAtLeast(0f)
         val cx = (r.left + r.right) / 2f
+        canvas.save()
+        canvas.clipRect(r)
         for (lineText in layout.titleLines) {
             canvas.drawText(lineText, cx, y + titleLineH / 2f - (titlePaint.ascent() + titlePaint.descent()) / 2f, titlePaint)
             y += titleLineH
@@ -621,6 +723,7 @@ class TimetableGridView @JvmOverloads constructor(
             canvas.drawText(lineText, cx, y + subLineH / 2f - (subPaint.ascent() + subPaint.descent()) / 2f, subPaint)
             y += subLineH
         }
+        canvas.restore()
     }
 
     /** 글자 폭에 맞춰 문자 단위로 줄을 나누고, 마지막 줄은 넘치면 …로 자른다. */
@@ -658,26 +761,135 @@ class TimetableGridView @JvmOverloads constructor(
         return text.substring(0, end).trimEnd() + ell
     }
 
-    // ───────────────────────── 터치 ─────────────────────────
+    // ───────────────────────── 터치 (탭 · 롱프레스 드래그) ─────────────────────────
 
     private var downX = 0f
     private var downY = 0f
+    private var downBlock: BlockGeo? = null
+    private var dragGrabDx = 0f
+    private var dragGrabDy = 0f
+    private val touchSlop: Float get() = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+    private val longPressTimeoutMs: Long get() = ViewConfiguration.getLongPressTimeout().toLong().coerceAtLeast(200L)
+    private val longPressRunnable = Runnable { startDrag() }
+
+    /** 블록을 길게 누르면 드래그 시작 — 부모 스크롤 뷰가 터치를 가로채지 못하게 막는다. */
+    private fun startDrag() {
+        val b = downBlock ?: return
+        if (dragPreview != null) return
+        downBlock = b
+        dragGrabDx = (downX - b.rect.left).coerceIn(0f, b.rect.width())
+        dragGrabDy = (downY - b.rect.top).coerceIn(0f, b.rect.height())
+        parent?.requestDisallowInterceptTouchEvent(true)
+        runCatching { performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }
+        updateDragTarget(downX, downY)
+        invalidate()
+    }
+
+    private fun cancelDrag() {
+        removeCallbacks(longPressRunnable)
+        downBlock = null
+        dragPreview = null
+        parent?.requestDisallowInterceptTouchEvent(false)
+        invalidate()
+    }
+
+    /** 손가락 위치에서 놓을 요일(가장 가까운 요일 칸)과 15분 스냅 시각을 계산한다. */
+    private fun updateDragTarget(x: Float, y: Float) {
+        val b = downBlock ?: return
+        val w = width.toFloat()
+        if (w <= 0f || days.isEmpty()) return
+        val groups = dayGroups(w)
+        if (groups.isEmpty()) return
+        var gi = 0
+        var best = Float.MAX_VALUE
+        for ((i, g) in groups.withIndex()) {
+            val d = when {
+                x < g.left -> g.left - x
+                x > g.right -> x - g.right
+                else -> 0f
+            }
+            if (d < best) { best = d; gi = i }
+        }
+        // 시각은 손가락을 누른 지점(downY)에서 움직인 거리만큼, 원래 시작 시각에서 15분 단위로 옮긴다.
+        // → 드래그를 막 시작한 순간에는 제자리에서 출발하고(튀지 않음), 블록의 원래 분 오프셋도 유지된다.
+        val totalH = rows * rowHeightPx
+        val span = (dayEndMin - dayStartMin).coerceAtLeast(1)
+        val deltaMin = if (totalH <= 0f) 0f else ((y - downY) / totalH) * span
+        val steps = Math.round(deltaMin / EventDrag.SNAP_MIN.toFloat())
+        val duration = (b.event.endMin - b.event.startMin).coerceAtLeast(ScheduleSettings.MIN_EVENT_MIN)
+        val maxStart = (dayEndMin - duration).coerceAtLeast(dayStartMin)
+        val start = (b.event.startMin + steps * EventDrag.SNAP_MIN).coerceIn(dayStartMin, maxOf(dayStartMin, maxStart))
+        dragPreview = DragPreview(
+            event = b.event,
+            block = b,
+            targetDayIndex = gi,
+            targetDate = days[gi],
+            startMin = start,
+            endMin = start + duration,
+            touchX = x,
+            touchY = y,
+            grabDx = dragGrabDx,
+            grabDy = dragGrabDy,
+        )
+        invalidate()
+    }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                removeCallbacks(longPressRunnable)
                 downX = event.x
                 downY = event.y
+                dragPreview = null
+                val w = width.toFloat()
+                val hit = if (w > 0f) blocks(w).lastOrNull { it.rect.contains(event.x, event.y) } else null
+                downBlock = hit
+                if (hit != null) {
+                    postDelayed(longPressRunnable, longPressTimeoutMs)
+                }
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (dragPreview != null) {
+                    updateDragTarget(event.x, event.y)
+                    return true
+                }
+                if (downBlock != null) {
+                    val dx = kotlin.math.abs(event.x - downX)
+                    val dy = kotlin.math.abs(event.y - downY)
+                    if (dx > touchSlop || dy > touchSlop) {
+                        // 롱프레스 전에 움직이면 드래그가 아니라 스크롤 — 롱프레스 취소(부모가 스크롤하게 둔다).
+                        removeCallbacks(longPressRunnable)
+                        downBlock = null
+                    }
+                }
                 return true
             }
             MotionEvent.ACTION_UP -> {
+                removeCallbacks(longPressRunnable)
+                val drag = dragPreview
+                if (drag != null) {
+                    updateDragTarget(event.x, event.y)
+                    val finalDrag = dragPreview ?: drag
+                    dragPreview = null
+                    downBlock = null
+                    parent?.requestDisallowInterceptTouchEvent(false)
+                    invalidate()
+                    performClick()
+                    onEventMove?.invoke(finalDrag.event, finalDrag.targetDate, finalDrag.startMin)
+                    return true
+                }
                 if (kotlin.math.abs(event.x - downX) <= dpf(12f) && kotlin.math.abs(event.y - downY) <= dpf(12f)) {
                     handleTap(event.x, event.y)
                 }
+                downBlock = null
                 performClick()
                 return true
             }
-            MotionEvent.ACTION_CANCEL -> return true
+            MotionEvent.ACTION_CANCEL -> {
+                cancelDrag()
+                return true
+            }
         }
         return super.onTouchEvent(event)
     }

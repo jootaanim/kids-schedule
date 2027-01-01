@@ -32,6 +32,7 @@ internal fun MainActivity.buildSettingsScreen(): View {
     col.addView(buildKidsCard(), matchWrap().apply { topMargin = dp(12f) })
     col.addView(buildDisplayHoursCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildWeekendCard(), matchWrap().apply { topMargin = dp(10f) })
+    col.addView(buildDayTabsCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildCategoriesCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildLanguageCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildDataCard(), matchWrap().apply { topMargin = dp(10f) })
@@ -231,9 +232,14 @@ private fun MainActivity.buildCategoriesCard(): View {
             tag = "cat_row_$id"
         }
         val sw = View(this).apply {
-            background = rounded(col(categoryBgRes(data, id)), 4f, 1f, col(categoryLineRes(data, id)))
+            background = rounded(col(categoryBgRes(data, id)), 5f, 1f, col(categoryLineRes(data, id)))
+            isClickable = true
+            isFocusable = true
+            tag = "cat_swatch_$id"
+            contentDescription = getString(R.string.category_color_title)
+            setOnClickListener { showCategoryColorDialog(id) }
         }
-        row.addView(sw, LinearLayout.LayoutParams(dp(14f), dp(14f)))
+        row.addView(sw, LinearLayout.LayoutParams(dp(20f), dp(20f)))
         row.addView(
             styledText(categoryDisplayName(this, data, id), 14.5f, col(categoryFgRes(data, id)), bold = true).apply {
                 tag = "cat_name_$id"
@@ -255,6 +261,14 @@ private fun MainActivity.buildCategoriesCard(): View {
                 },
             )
         }
+        row.addView(
+            smallPill(getString(R.string.btn_color), "btn_color_cat_$id", col(R.color.text_secondary)) {
+                showCategoryColorDialog(id)
+            },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                rightMargin = dp(4f)
+            },
+        )
         row.addView(smallPill(getString(R.string.child_rename), "btn_rename_cat_$id", col(R.color.indigo)) {
             requestRenameCategory(id)
         })
@@ -282,6 +296,102 @@ private fun MainActivity.buildCategoriesCard(): View {
     )
     add.setOnClickListener { showAddCategoryDialog { render() } }
     card.addView(add, matchWrap().apply { topMargin = dp(12f) })
+    return card
+}
+
+// ───────────────────────── 요일 묶음 탭 설정 ─────────────────────────
+
+private fun MainActivity.toggleRow(label: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit): View {
+    val row = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, dp(10f), 0, 0)
+        this.tag = "${tag}_row"
+    }
+    row.addView(
+        styledText(label, 14.5f, col(R.color.text_primary), bold = true),
+        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+    )
+    val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+    val toggle = SwitchCompat(this).apply {
+        isChecked = checked
+        this.tag = tag
+        contentDescription = label
+        thumbTintList = ColorStateList(states, intArrayOf(col(R.color.white), col(R.color.white)))
+        trackTintList = ColorStateList(states, intArrayOf(col(R.color.indigo), col(R.color.fill_strong)))
+        setOnCheckedChangeListener { _, value -> onChange(value) }
+    }
+    row.addView(toggle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    return row
+}
+
+/** ‘시간표 탭 설정’ 카드 — 오늘·전체 탭 표시 + 요일 묶음 탭(추가·수정·삭제·이름 변경). */
+private fun MainActivity.buildDayTabsCard(): View {
+    val card = sectionCard(getString(R.string.section_day_tabs), "settings_day_tabs_card")
+    card.addView(hintText(getString(R.string.day_tabs_hint), "day_tabs_hint"))
+    card.addView(toggleRow(getString(R.string.show_today_tab_label), data.settings.showTodayTab, "switch_show_today_tab") {
+        setShowTodayTab(it)
+    })
+    card.addView(toggleRow(getString(R.string.show_all_tab_label), data.settings.showAllTab, "switch_show_all_tab") {
+        setShowAllTab(it)
+    })
+    card.addView(cardDivider())
+    for (tab in data.settings.dayTabs) {
+        val id = tab.id
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(8f), 0, dp(8f))
+            tag = "day_tab_row_$id"
+        }
+        val labels = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, dp(4f), 0)
+        }
+        val tabLabel = dayTabLabel(this, tab)
+        val daySummary = daySummaryLabel(this, tab.days)
+        labels.addView(
+            styledText(tabLabel, 14.5f, col(R.color.text_primary), bold = true).apply {
+                tag = "day_tab_label_$id"
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            }
+        )
+        // 이름이 요일 요약과 같으면(예: 월·화 / 월·수·금) 같은 글자를 두 번 보여 주지 않는다.
+        if (daySummary != tabLabel) {
+            labels.addView(
+                styledText(daySummary, 11f, col(R.color.text_muted)).apply {
+                    tag = "day_tab_days_$id"
+                    setPadding(0, dp(2f), 0, 0)
+                }
+            )
+        }
+        row.addView(labels, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(
+            smallPill(getString(R.string.btn_edit_day_tab), "btn_edit_day_tab_$id", col(R.color.indigo)) {
+                requestEditDayTab(tab)
+            },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                rightMargin = dp(4f)
+            },
+        )
+        row.addView(smallPill(getString(R.string.btn_delete), "btn_delete_day_tab_$id", col(R.color.red_now)) {
+            requestDeleteDayTab(tab)
+        })
+        card.addView(row, matchWrap())
+    }
+    val add = pillButton(
+        text = getString(R.string.btn_add_day_tab),
+        textColor = col(R.color.indigo),
+        bg = col(R.color.indigo_soft),
+        strokeColor = col(R.color.indigo_border),
+        tag = "btn_add_day_tab",
+        heightDp = 36f,
+        radiusDp = 11f,
+        sizeSp = 13f,
+    )
+    add.setOnClickListener { requestAddDayTab() }
+    card.addView(add, matchWrap().apply { topMargin = dp(10f) })
     return card
 }
 

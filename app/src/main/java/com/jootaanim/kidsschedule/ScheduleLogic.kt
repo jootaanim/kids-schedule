@@ -287,6 +287,105 @@ object ScheduleMutations {
         )
     }
 
+    /**
+     * 카테고리 색상 변경 — 기본 5종·커스텀 카테고리 모두 팔레트의 어떤 색으로든 바꿀 수 있다.
+     * 기본 카테고리를 자기 기본색(id 와 같은 키)으로 되돌리면 colorKey 를 null 로 저장한다.
+     */
+    fun setCategoryColor(data: KidsScheduleData, categoryId: String, colorKey: String): KidsScheduleData {
+        if (colorKey !in CATEGORY_PALETTE_KEYS) return data
+        val cat = data.settings.categories.firstOrNull { it.id == categoryId } ?: return data
+        val stored = if (!cat.isCustom && colorKey == categoryId) null else colorKey
+        if (cat.colorKey == stored) return data
+        return data.copy(
+            settings = data.settings.copy(
+                categories = data.settings.categories.map {
+                    if (it.id == categoryId) it.copy(colorKey = stored) else it
+                }
+            )
+        )
+    }
+
+    /** 카테고리 색상 팔레트 키를 고를 때 쓰는 표시 이름 리소스(접근성·안내용). */
+    fun paletteNameRes(key: String): Int = when (key) {
+        "school" -> R.string.palette_school
+        "study" -> R.string.palette_study
+        "online" -> R.string.palette_online
+        "sport" -> R.string.palette_sport
+        "other" -> R.string.palette_other
+        "rose" -> R.string.palette_rose
+        "violet" -> R.string.palette_violet
+        "teal" -> R.string.palette_teal
+        "sky" -> R.string.palette_sky
+        else -> R.string.palette_lime
+    }
+
+    // ───────────── 요일 묶음 탭 관리 ─────────────
+
+    /** 요일 탭 추가·수정 검증 결과. */
+    enum class DayTabError { EMPTY_DAYS, LIMIT_REACHED, NOT_FOUND }
+
+    fun normalizeDayTabName(raw: String): String =
+        raw.trim().replace(Regex("\\s+"), " ").take(ScheduleSettings.DAY_TAB_NAME_MAX)
+
+    /** 다음 사용자 추가 요일 탭 id — 아직 쓰지 않는 가장 작은 `tab_custom_N`. */
+    fun nextDayTabId(data: KidsScheduleData): String {
+        val used = data.settings.dayTabs.map { it.id }.toSet()
+        var n = 1
+        while ("tab_custom_$n" in used) n++
+        return "tab_custom_$n"
+    }
+
+    private fun cleanDays(days: Collection<Int>): Set<Int> = days.filter { it in 1..7 }.toSet()
+
+    fun checkDayTab(data: KidsScheduleData, days: Collection<Int>): DayTabError? {
+        if (cleanDays(days).isEmpty()) return DayTabError.EMPTY_DAYS
+        return null
+    }
+
+    /** 새 요일 묶음 탭 추가(이름은 비워도 됨 — 비우면 요일 요약 자동). 실패 시 null. */
+    fun addDayTab(data: KidsScheduleData, rawName: String, days: Collection<Int>): KidsScheduleData? {
+        val d = cleanDays(days)
+        if (d.isEmpty()) return null
+        if (data.settings.dayTabs.size >= ScheduleSettings.MAX_DAY_TABS) return null
+        val name = normalizeDayTabName(rawName).ifEmpty { null }
+        val tab = DayTab(id = nextDayTabId(data), customName = name, days = d)
+        return data.copy(settings = data.settings.copy(dayTabs = data.settings.dayTabs + tab))
+    }
+
+    /** 기존 요일 탭의 이름·요일 수정. 요일이 비어 있거나 없는 id 면 null. */
+    fun updateDayTab(data: KidsScheduleData, tabId: String, rawName: String, days: Collection<Int>): KidsScheduleData? {
+        val d = cleanDays(days)
+        if (d.isEmpty()) return null
+        if (data.settings.dayTabs.none { it.id == tabId }) return null
+        val name = normalizeDayTabName(rawName).ifEmpty { null }
+        return data.copy(
+            settings = data.settings.copy(
+                dayTabs = data.settings.dayTabs.map {
+                    if (it.id == tabId) it.copy(customName = name, days = d) else it
+                }
+            )
+        )
+    }
+
+    fun renameDayTab(data: KidsScheduleData, tabId: String, rawName: String): KidsScheduleData {
+        if (data.settings.dayTabs.none { it.id == tabId }) return data
+        val name = normalizeDayTabName(rawName).ifEmpty { null }
+        return data.copy(
+            settings = data.settings.copy(
+                dayTabs = data.settings.dayTabs.map { if (it.id == tabId) it.copy(customName = name) else it }
+            )
+        )
+    }
+
+    fun deleteDayTab(data: KidsScheduleData, tabId: String): KidsScheduleData =
+        data.copy(settings = data.settings.copy(dayTabs = data.settings.dayTabs.filterNot { it.id == tabId }))
+
+    fun setShowTodayTab(data: KidsScheduleData, show: Boolean): KidsScheduleData =
+        data.copy(settings = data.settings.copy(showTodayTab = show))
+
+    fun setShowAllTab(data: KidsScheduleData, show: Boolean): KidsScheduleData =
+        data.copy(settings = data.settings.copy(showAllTab = show))
+
     /** 표시 범위 변경. 30분 단위로 맞추고 종료는 시작보다 최소 2시간 뒤여야 한다. */
     fun setDayRange(data: KidsScheduleData, startMin: Int, endMin: Int): KidsScheduleData? {
         val s = snapToStep(startMin)
