@@ -9,6 +9,7 @@ import android.widget.TextView
 
 /** 메인 ‘시간표’ 화면 — 헤더(제목·주 이동·세그먼트) + 병렬 시간표 그리드 + 범례. */
 internal fun MainActivity.buildScheduleScreen(): View {
+    val act = this
     val d = data
     val hidden = hiddenCategories
     val col = LinearLayout(this).apply {
@@ -160,9 +161,9 @@ internal fun MainActivity.buildScheduleScreen(): View {
             todayDate = today
             nowMinutes = nowMin
             tag = "timetable_grid_$gi"
-            onEventTap = { ev -> showEventEditor(ev) }
-            onSlotTap = { date, child, slot -> showEventEditor(null, date, child.id, slot) }
-            onEventMove = { ev, date, startMin -> moveEventByDrag(ev, date, startMin) }
+            onEventTap = { ev -> act.showEventEditor(ev) }
+            onSlotTap = { date, child, slot -> act.showEventEditor(null, date, child.id, slot) }
+            onEventMove = { ev, date, startMin -> act.moveEventByDrag(ev, date, startMin) }
         }
         grids.add(grid)
         col.addView(grid, matchWrap().apply { topMargin = if (gi == 0) dp(10f) else dp(8f) })
