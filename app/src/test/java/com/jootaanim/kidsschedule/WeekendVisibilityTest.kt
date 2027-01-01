@@ -124,6 +124,20 @@ class WeekendVisibilityTest {
         if (v is ViewGroup) for (i in 0 until v.childCount) collectTexts(v.getChildAt(i), out)
     }
 
+    /** 설정 본문 ScrollView 를 스크롤해 [child] 가 뷰포트 안에 들어오게 한다. */
+    private fun scrollIntoView(act: MainActivity, child: View) {
+        val scroll = act.pageScroll ?: return
+        var y = 0
+        var p: View? = child
+        while (p != null && p !== scroll) {
+            y += p.top
+            p = p.parent as? View
+        }
+        scroll.scrollTo(0, maxOf(0, y - 200))
+        idle()
+        layoutAt(act)
+    }
+
     private fun boundsIn(root: View, child: View): Rect {
         var x = 0
         var y = 0
@@ -190,9 +204,14 @@ class WeekendVisibilityTest {
         val texts = ArrayList<String>()
         collectTexts(act.window.decorView, texts)
         assertTrue("섹션 제목", texts.contains("주말 표시"))
-        // 스위치가 화면(360×640dp) 안에 보인다
-        val b = boundsIn(act.window.decorView, sw)
+        // 스위치가 화면(360×640dp) 안에 보인다 — 설정 맨 위에 ‘앱 공유하기·더 보기’ 카드가 생겨
+        // 스위치가 첫 화면 아래에 있을 수 있으므로, 스크롤해서 화면 안에 들어오는지 확인한다.
+        var b = boundsIn(act.window.decorView, sw)
         assertTrue("스위치 폭/높이 > 0: $b", b.width() > 0 && b.height() > 0)
+        if (b.top < 0 || b.bottom > 1920) {
+            scrollIntoView(act, sw)
+            b = boundsIn(act.window.decorView, sw)
+        }
         assertTrue("스위치가 화면 안: $b", b.left >= 0 && b.right <= 1080 && b.top >= 0 && b.bottom <= 1920)
         // 스위치가 켜져 있는 상태에서는 저장소에 명시값이 없어도 기본 ON
         assertTrue("저장소 기본값 ON", ScheduleStore(ctx).showWeekend)
