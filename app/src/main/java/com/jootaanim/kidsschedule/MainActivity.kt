@@ -251,6 +251,8 @@ class MainActivity : AppCompatActivity() {
             scrollToTopOnRender = false
             scroll.scrollTo(0, 0)
         }
+        // 새로 그린 시간표·설정 화면의 배치가 끝난 뒤 칸 높이를 맞춘다.
+        scheduleTimetableRefit()
     }
 
     private fun updateTabBar() {
@@ -259,6 +261,56 @@ class MainActivity : AppCompatActivity() {
             v.setTextColor(col(if (selected) R.color.indigo else R.color.text_secondary))
             v.background = rounded(col(if (selected) R.color.indigo_soft else R.color.card), 15f)
         }
+    }
+
+    // ───────────────────────── 시간표 세로 높이 맞춤 (v1.0.12) ─────────────────────────
+
+    /** 배치·탭 전환·배너 표시 상태가 바뀔 때 칸 높이 맞춤을 다음 메시지에서 한 번만 실행한다. */
+    private val refitRunnable = Runnable { refitTimetableRows() }
+
+    internal fun scheduleTimetableRefit() {
+        if (!::pageHost.isInitialized) return
+        pageHost.removeCallbacks(refitRunnable)
+        pageHost.post(refitRunnable)
+    }
+
+    /**
+     * 화면(배너·탭바 위 본문 뷰포트)에 남는 세로 공간을 시간표가 채우도록 30분 칸 높이를 맞춘다.
+     * - 그리드·범례·사용 안내 팁 카드가 배너 위 한 화면에 함께 들어오면 남는 만큼 칸을 키워(최대 34dp) 빈 공간을 없앤다.
+     * - 화면이 짧아서 기본 높이로도 넘치면 19dp를 그대로 두고 스크롤하게 둔다(글씨를 눌러 찌그러뜨리지 않는다).
+     */
+    internal fun refitTimetableRows() {
+        if (tab != TAB_SCHEDULE) return
+        val hostH = pageHost.height
+        if (hostH <= 0) return
+        val col = pageHost.findViewWithTag<View>("schedule_screen") as? LinearLayout ?: return
+        val colGrids = grids.filter { it.parent === col }
+        if (colGrids.isEmpty()) return
+        val density = resources.displayMetrics.density
+        if (density <= 0f) return
+
+        // 본문 뷰포트 높이 — ScrollView 하단 여백은 빼고, 배너가 뜨면 그만큼 줄어든 값이 들어온다.
+        val viewportPx = hostH - (pageScroll?.paddingBottom ?: 0)
+
+        // 그리드를 뺀 고정 부분(제목·세그먼트 탭·범례·팁 카드·여백)의 실제 높이 합.
+        var fixedPx = col.paddingTop + col.paddingBottom
+        var gridBlockPx = 0
+        for (i in 0 until col.childCount) {
+            val v = col.getChildAt(i)
+            val lp = v.layoutParams as? LinearLayout.LayoutParams
+            val box = v.measuredHeight + (lp?.topMargin ?: 0) + (lp?.bottomMargin ?: 0)
+            if (colGrids.any { it === v }) gridBlockPx += box else fixedPx += box
+        }
+        val gridMarginsPx = gridBlockPx - colGrids.sumOf { it.measuredHeight }
+        val rows = colGrids.first().rowCount
+        if (rows <= 0) return
+        val headerPx = (TimetableGridView.DAY_HEADER_H + TimetableGridView.CHILD_HEADER_H) * density
+        val availableRowsPx = viewportPx - fixedPx - gridMarginsPx - headerPx * colGrids.size
+        val targetDp = availableRowsPx / (rows * colGrids.size * density)
+        // 0.1dp 단위로 내림 — 반올림 때문에 뷰포트를 넘어 불필요한 스크롤이 생기지 않게 한다.
+        val fittedDp = (kotlin.math.floor(targetDp * 10f) / 10f)
+            .coerceIn(TimetableGridView.ROW_H_MIN, TimetableGridView.ROW_H_MAX)
+        for (g in colGrids) g.rowHeightDp = fittedDp
     }
 
     // ───────────────────────── 현재 시각 빨간 줄 ─────────────────────────
@@ -1006,6 +1058,8 @@ class MainActivity : AppCompatActivity() {
 
         // 1) 본문 — 남는 높이 전부. 배너가 뜨면 그 높이만큼 줄어든다.
         pageHost = FrameLayout(this).apply { tag = "page_host" }
+        // 본문 뷰포트 높이가 바뀌면(배너 표시·숨김, 화면 회전 등) 시간표 칸 높이를 다시 맞춘다.
+        pageHost.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> scheduleTimetableRefit() }
         root.addView(pageHost, LinearLayout.LayoutParams(MATCH, 0).apply { weight = 1f })
 
         // 2) AdMob 적응형 배너 슬롯 — 로드 전·실패 시 GONE(높이 0). 위쪽에 얇은 1dp 구분선.

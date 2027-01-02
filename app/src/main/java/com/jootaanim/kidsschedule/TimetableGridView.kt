@@ -137,12 +137,28 @@ class TimetableGridView @JvmOverloads constructor(
     internal val isCompactWeek: Boolean get() = days.size >= 5
 
     val gridTopPx: Float get() = dpf(DAY_HEADER_H + CHILD_HEADER_H)
-    val rowHeightPx: Float get() = dpf(ROW_H)
+    val rowHeightPx: Float get() = dpf(rowHeightDp)
     val gutterWidthPx: Float get() = dpf(if (isCompactWeek) COMPACT_GUTTER_W else GUTTER_W)
+
+    /**
+     * 30분 칸 하나의 세로 높이(dp). 기본은 [ROW_H](19dp)이고,
+     * 화면 위아래에 남는 공간이 있으면 MainActivity.refitTimetableRows()가 [ROW_H_MIN]~[ROW_H_MAX] 범위에서 키운다.
+     */
+    internal var rowHeightDp: Float = ROW_H
+        set(value) {
+            val clamped = value.coerceIn(ROW_H_MIN, ROW_H_MAX)
+            if (kotlin.math.abs(clamped - field) < 0.01f) return
+            field = clamped
+            requestLayout()
+            invalidate()
+        }
+
+    /** 표시 범위(분)가 몇 개의 30분 칸인지 — 화면에 맞춘 칸 높이를 계산할 때 쓴다. */
+    internal val rowCount: Int get() = rows
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        val h = dp(DAY_HEADER_H + CHILD_HEADER_H + ROW_H * rows)
+        val h = dp(DAY_HEADER_H + CHILD_HEADER_H + rowHeightDp * rows)
         setMeasuredDimension(w, h)
     }
 
@@ -953,6 +969,10 @@ class TimetableGridView @JvmOverloads constructor(
         const val CHILD_HEADER_H = 19f
         const val GUTTER_W = 42f
         const val ROW_H = 19f
+        const val ROW_H_MIN = ROW_H
+
+        /** 세로가 아주 긴 화면(배너 없음 등)에서도 더 이상 늘리지 않는 최대 30분 칸 높이. */
+        const val ROW_H_MAX = 34f
         const val CARD_RADIUS = 16f
         const val BLOCK_RADIUS = 6f
         const val BLOCK_INSET = 1.5f

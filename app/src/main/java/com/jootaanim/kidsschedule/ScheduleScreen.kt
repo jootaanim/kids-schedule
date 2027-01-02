@@ -241,6 +241,8 @@ internal fun MainActivity.buildScheduleScreen(): View {
         tipCard.addView(row, matchWrap().apply { topMargin = if (i == 0) 0 else dp(6f) })
     }
     col.addView(tipCard, matchWrap().apply { topMargin = dp(8f) })
+    // v1.0.12 — 배치가 끝나면 화면(배너 위 뷰포트)에 남는 세로 공간만큼 시간표 30분 칸을 키워 빈 공간을 없앤다.
+    col.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> act.scheduleTimetableRefit() }
     return col
 }
 

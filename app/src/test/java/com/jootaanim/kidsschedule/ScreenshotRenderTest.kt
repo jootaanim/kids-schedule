@@ -6,7 +6,10 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.test.core.app.ApplicationProvider
@@ -29,7 +32,8 @@ import java.time.LocalDateTime
 
 /**
  * Robolectric API 35 · 1080×1920(360×640dp, xxhdpi) 환경에서 핵심 화면을 실제로 렌더해 PNG 로 저장한다.
- * 저장 위치: downloads/kids-schedule-store-v1.0.11/ (SCREENSHOT_OUT_DIR 로 바꿀 수 있음)
+ * v1.0.12 부터는 세로가 긴 화면(1080×2400 / 360×800dp)과 사용자 실기기 비율(412×915dp @420dpi)도 함께 렌더한다.
+ * 저장 위치: downloads/kids-schedule-store-v1.0.12/ (SCREENSHOT_OUT_DIR 로 바꿀 수 있음)
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -44,7 +48,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/kids-schedule-store-v1.0.11")
+                File("/workspace/downloads/kids-schedule-store-v1.0.12")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )
@@ -105,6 +109,59 @@ class ScreenshotRenderTest {
         assertTrue(file.length() > 10_000)
         println("SCREENSHOT ${file.absolutePath} ${bmp.width}x${bmp.height} ${file.length()} bytes")
         return file
+    }
+
+    /**
+     * Robolectric 창 크기(=이 테스트 qualifiers 의 화면 px)로 두 번 measure/layout 한다.
+     * 첫 배치에서 칸 높이 맞춤(refit→requestLayout)이 값을 바꾸면 idle() 의 트래버설이
+     * 새 높이로 다시 측정·배치한다(실기기와 같은 흐름).
+     */
+    private fun layoutWindow(act: MainActivity) {
+        val dm = act.resources.displayMetrics
+        val w = dm.widthPixels
+        val h = dm.heightPixels
+        val decor = act.window.decorView
+        repeat(3) {
+            decor.measure(
+                View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
+            )
+            decor.layout(0, 0, w, h)
+            idle()
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(80))
+            idle()
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(80))
+            idle()
+        }
+    }
+
+    private fun captureWindow(act: MainActivity): Bitmap {
+        layoutWindow(act)
+        val dm = act.resources.displayMetrics
+        val w = dm.widthPixels
+        val h = dm.heightPixels
+        val decor = act.window.decorView
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        canvas.drawColor(Color.rgb(242, 244, 246))
+        decor.draw(canvas)
+        return bmp
+    }
+
+    private fun saveAny(bmp: Bitmap, name: String): File {
+        val file = File(outDir, name)
+        FileOutputStream(file).use { out -> bmp.compress(Bitmap.CompressFormat.PNG, 100, out) }
+        assertTrue(file.length() > 10_000)
+        println("SCREENSHOT ${file.absolutePath} ${bmp.width}x${bmp.height} ${file.length()} bytes")
+        return file
+    }
+
+    /** 모의 AdMob 배너 슬롯(60dp)을 띄운다 — 실기기에서 배너가 로드된 상태와 같은 3단 배치. */
+    private fun showMockBanner(act: MainActivity, heightDp: Float = 60f) {
+        val density = act.resources.displayMetrics.density
+        val h = (heightDp * density).toInt()
+        act.bannerAdContainer.addView(View(act), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h))
+        (findTag(act.window.decorView, "banner_slot") ?: error("banner_slot missing")).visibility = View.VISIBLE
     }
 
     private fun clickTag(act: MainActivity, tag: String) {
@@ -487,6 +544,47 @@ class ScreenshotRenderTest {
         clickTag(act, "seg_4")
         scrollToTag(act, "schedule_hint")
         save(captureBitmap(act), "53_v111_allweek_tip_card.png")
+    }
+
+    /** v1.0.12 — 시간표 세로 폭 확대: 긴 화면 360×800dp(1080×2400px)에서 남는 세로 공간을 채운다. */
+    @Test
+    @Config(sdk = [35], qualifiers = "ko-w360dp-h800dp-xxhdpi")
+    fun renderV112TallScreens() {
+        val act = launch()
+        idle()
+
+        // 60 ‘오늘’ 탭 · 긴 화면 360×800dp(1080×2400) — 남는 세로 공간을 시간표가 채운다
+        clickTag(act, "seg_0")
+        saveAny(captureWindow(act), "60_v112_today_tall_360x800dp.png")
+
+        // 61 ‘오늘’ 탭 · 긴 화면 + 모의 60dp 배너 — 그리드·범례·팁 카드가 배너 위에 함께, 빈 공간 없이
+        showMockBanner(act, 60f)
+        saveAny(captureWindow(act), "61_v112_today_tall_360x800dp_banner60.png")
+
+        // 62 ‘월·화’ 탭 · 긴 화면 — 일정 블록 글씨가 커진 칸 안에서 가운데 정렬로 또렷하게
+        (findTag(act.window.decorView, "banner_slot") ?: error("banner_slot missing")).visibility = View.GONE
+        clickTag(act, "seg_1")
+        saveAny(captureWindow(act), "62_v112_montue_tall_360x800dp.png")
+    }
+
+    /** v1.0.12 — 짧은 화면 360×640dp(1080×1920px): 기본 19dp 유지(스크롤). */
+    @Test
+    fun renderV112CompactScreen() {
+        val act = launch()
+        idle()
+        clickTag(act, "seg_0")
+        saveAny(captureWindow(act), "63_v112_today_compact_360x640dp.png")
+    }
+
+    /** v1.0.12 — 사용자 실기기 비율(412×915dp @420dpi = 1082×2402px, 스크린샷 1080×2400) + 60dp 배너. */
+    @Test
+    @Config(sdk = [35], qualifiers = "ko-w412dp-h915dp-420dpi")
+    fun renderV112UserPhoneScreens() {
+        val act = launch()
+        idle()
+        clickTag(act, "seg_0")
+        showMockBanner(act, 60f)
+        saveAny(captureWindow(act), "64_v112_today_userphone_412x915_banner60.png")
     }
 
     private fun idleFor(ms: Long) {
