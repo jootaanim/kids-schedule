@@ -115,8 +115,9 @@ class ShareAndMoreAppsTest {
             "settings_share_more_card",
             cardTags.first(),
         )
-        // 제목·부제목 바로 다음(인덱스 2)에 놓여 화면 맨 위에 보인다.
-        assertEquals("settings_share_more_card", col.getChildAt(2).tag)
+        // 제목 바로 다음(인덱스 1)에 놓여 화면 맨 위에 보인다(규칙 16 — 설정 헤더 부제 없음).
+        assertEquals("settings_title", col.getChildAt(0).tag)
+        assertEquals("settings_share_more_card", col.getChildAt(1).tag)
         // 다른 어떤 카드(아이 관리·표시 범위·주말·카테고리·탭 설정·언어·데이터·정보)보다 위에 있다.
         val shareIndex = cardTags.indexOf("settings_share_more_card")
         val kidsIndex = cardTags.indexOf("settings_kids_card")
@@ -200,7 +201,7 @@ class ShareAndMoreAppsTest {
         for (tag in locales) {
             val c = localized(tag)
             for (id in listOf(
-                R.string.section_share_more, R.string.share_more_hint, R.string.btn_share_app,
+                R.string.section_share_more, R.string.btn_share_app,
                 R.string.btn_dev_apps, R.string.share_app_tagline, R.string.share_app_chooser_title,
                 R.string.toast_share_app_failed,
             )) {

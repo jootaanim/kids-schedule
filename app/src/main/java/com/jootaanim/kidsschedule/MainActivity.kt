@@ -35,6 +35,7 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.RequestConfiguration
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 import java.time.LocalDate
@@ -609,13 +610,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** 커스텀 카테고리 삭제 — 그 카테고리의 일정은 기본 ‘기타 일정’으로 옮긴다. 기본 5종은 삭제하지 않는다. */
+    /**
+     * 카테고리 삭제 — 기본 5종을 포함해 어느 카테고리든 삭제할 수 있다.
+     * 그 카테고리의 일정은 다른 카테고리로 옮기고(확인 문구에 대상 표시), 마지막 1개만 남는 카테고리는 삭제하지 않는다.
+     */
     internal fun requestDeleteCategory(category: Category) {
-        if (!category.isCustom) return
+        if (data.settings.categories.size <= 1) {
+            toast(getString(R.string.toast_min_categories))
+            return
+        }
+        val targetId = ScheduleMutations.reassignTargetFor(data, category.id) ?: return
         val name = categoryDisplayName(this, data, category.id)
+        val targetName = categoryDisplayName(this, data, targetId)
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.dialog_delete_category_title)
-            .setMessage(getString(R.string.dialog_delete_category_msg, name, getString(R.string.cat_other)))
+            .setMessage(getString(R.string.dialog_delete_category_msg, name, targetName))
             .setPositiveButton(R.string.btn_delete) { _, _ ->
                 saveData(ScheduleMutations.deleteCategory(data, category.id))
                 hiddenCategories.remove(category.id)
@@ -928,9 +937,23 @@ class MainActivity : AppCompatActivity() {
 
     // ───────────────────────── 하단 광고 (Google AdMob) ─────────────────────────
 
+    /**
+     * 전역 광고 요청 설정 (가이드 13번) — 어린이·가족 앱이므로
+     * ① 전체이용가(G 등급) 광고만 요청하고 ② 아동 대상(어린이) 취급 ③ 만 13세 미만 동의 연령 미만으로 표시한다.
+     * 성인(18세 이상)·도박·주류·선정적 광고가 노출되지 않도록 한다.
+     */
+    internal fun adRequestConfiguration(): RequestConfiguration =
+        RequestConfiguration.Builder()
+            .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G)
+            .setTagForChildDirectedTreatment(RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE)
+            .setTagForUnderAgeOfConsent(RequestConfiguration.TAG_FOR_UNDER_AGE_OF_CONSENT_TRUE)
+            .build()
+
     private fun setupBanner() {
         if (isTestEnvironment()) return
         try {
+            // MobileAds.initialize 직전에 전역 RequestConfiguration(G 등급 상한 · 아동 대상 · 동의 연령 미만)을 적용한다(가이드 13번).
+            MobileAds.setRequestConfiguration(adRequestConfiguration())
             MobileAds.initialize(this) {}
             val widthDp = resources.configuration.screenWidthDp
             val adView = AdView(this).apply {

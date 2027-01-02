@@ -72,9 +72,7 @@
     <string name="err_no_weekday">요일을 하나 이상 선택해 주세요</string>
     <string name="dialog_delete_event_title">일정 삭제</string>
     <string name="dialog_delete_event_msg">\"%1$s\" 일정을 삭제할까요?</string>
-    <string name="settings_subtitle">아이·시간 범위·카테고리·데이터 관리</string>
     <string name="section_kids">아이 관리</string>
-    <string name="kids_hint">아이는 최대 4명까지 추가할 수 있고, 이름과 색상을 바꿀 수 있어요.</string>
     <string name="btn_add_child">+ 아이 추가</string>
     <string name="child_rename">이름</string>
     <string name="child_color">색상</string>
@@ -85,6 +83,7 @@
     <string name="dialog_delete_child_msg">%1$s을(를) 삭제할까요? 이 아이의 일정도 함께 삭제돼요.</string>
     <string name="toast_max_children">아이는 최대 4명까지 추가할 수 있어요</string>
     <string name="toast_min_children">아이는 최소 1명 이상 있어야 해요</string>
+    <string name="toast_min_categories">카테고리는 최소 1개 이상 있어야 해요</string>
     <string name="toast_child_added">아이를 추가했어요</string>
     <string name="toast_child_renamed">이름을 바꿨어요</string>
     <string name="toast_child_deleted">아이를 삭제했어요</string>
@@ -100,7 +99,6 @@
     <string name="toast_weekend_hidden">토·일을 숨겼어요</string>
     <string name="toast_weekend_shown">토·일을 표시해요</string>
     <string name="section_categories">카테고리</string>
-    <string name="categories_hint">기본 카테고리의 이름과 색상을 바꾸거나 새 카테고리를 추가할 수 있어요. 추가한 카테고리는 삭제할 수 있어요.</string>
     <string name="toast_category_renamed">카테고리 이름을 바꿨어요</string>
     <string name="btn_add_category">+ 추가</string>
     <string name="btn_add_category_full">+ 카테고리 추가</string>
@@ -161,7 +159,6 @@
     <string name="toast_event_moved">일정을 옮겼어요</string>
     <string name="toast_event_moved_pickup_clamped">일정을 옮겼어요 · 승차·하차 시각은 하루 범위에 맞게 조정했어요</string>
     <string name="section_day_tabs">시간표 탭 설정</string>
-    <string name="day_tabs_hint">시간표 상단에 보일 요일 묶음 탭을 추가·수정할 수 있어요. ‘오늘’과 ‘전체’ 탭 표시도 정할 수 있어요.</string>
     <string name="show_today_tab_label">‘오늘’ 탭 표시</string>
     <string name="show_all_tab_label">‘전체’ 탭 표시</string>
     <string name="btn_add_day_tab">+ 탭 추가</string>
@@ -186,7 +183,6 @@
     <string name="widget_open">앱 열기</string>
 
     <string name="section_share_more">앱 공유 · 더 보기</string>
-    <string name="share_more_hint">이 앱을 친구에게 추천하거나 개발자의 다른 앱을 볼 수 있어요.</string>
     <string name="btn_share_app">앱 공유하기</string>
     <string name="btn_dev_apps">개발자의 다른 앱 보기</string>
     <string name="share_app_tagline">아이들 시간표를 한눈에 보는 초간단 시간표 앱</string>

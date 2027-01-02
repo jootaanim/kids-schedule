@@ -4,7 +4,7 @@
     <string name="privacy_policy_url" translatable="false">https://jootaanim.github.io/kids-schedule/privacy-policy.html</string>
     <string name="dev_page_url" translatable="false">https://jootaanim.github.io/</string>
     <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/7641733861</string>
-    <string name="app_version_label" translatable="false">v1.0.9</string>
+    <string name="app_version_label" translatable="false">v1.0.10</string>
     <string name="app_name">Simple Kids Schedule</string>
     <string name="tab_schedule">Schedule</string>
     <string name="tab_settings">Settings</string>
@@ -76,9 +76,7 @@
     <string name="err_no_weekday">Pick at least one day</string>
     <string name="dialog_delete_event_title">Delete event</string>
     <string name="dialog_delete_event_msg">Delete \"%1$s\"?</string>
-    <string name="settings_subtitle">Manage kids, hours, categories and data</string>
     <string name="section_kids">Children</string>
-    <string name="kids_hint">Add up to 4 children. You can change each child’s name and color.</string>
     <string name="btn_add_child">+ Add child</string>
     <string name="child_rename">Name</string>
     <string name="child_color">Color</string>
@@ -89,6 +87,7 @@
     <string name="dialog_delete_child_msg">Delete %1$s? Events for this child will also be deleted.</string>
     <string name="toast_max_children">You can add up to 4 children</string>
     <string name="toast_min_children">At least one child is needed</string>
+    <string name="toast_min_categories">At least one category is needed</string>
     <string name="toast_child_added">Child added</string>
     <string name="toast_child_renamed">Name changed</string>
     <string name="toast_child_deleted">Child deleted</string>
@@ -104,7 +103,6 @@
     <string name="toast_weekend_hidden">Weekends hidden</string>
     <string name="toast_weekend_shown">Weekends shown</string>
     <string name="section_categories">Categories</string>
-    <string name="categories_hint">Rename or recolor the default categories, or add your own. Categories you add can be deleted.</string>
     <string name="toast_category_renamed">Category name changed</string>
     <string name="btn_add_category">+ Add</string>
     <string name="btn_add_category_full">+ Add category</string>
@@ -165,7 +163,6 @@
     <string name="toast_event_moved">Event moved</string>
     <string name="toast_event_moved_pickup_clamped">Event moved · Pickup/drop-off times were adjusted to fit the day</string>
     <string name="section_day_tabs">Timetable tabs</string>
-    <string name="day_tabs_hint">Add or edit the weekday group tabs at the top of the timetable. You can also show or hide Today and All.</string>
     <string name="show_today_tab_label">Show Today tab</string>
     <string name="show_all_tab_label">Show All tab</string>
     <string name="btn_add_day_tab">+ Add tab</string>
@@ -190,7 +187,6 @@
     <string name="widget_open">Open app</string>
 
     <string name="section_share_more">Share &amp; more</string>
-    <string name="share_more_hint">Share this app with friends or check out the developer\'s other apps.</string>
     <string name="btn_share_app">Share app</string>
     <string name="btn_dev_apps">See developer\'s other apps</string>
     <string name="share_app_tagline">A simple timetable app that shows your kids\' schedule at a glance</string>

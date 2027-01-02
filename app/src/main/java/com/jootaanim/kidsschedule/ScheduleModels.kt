@@ -105,8 +105,10 @@ data class ScheduleEvent(
 data class ScheduleSettings(
     val dayStartMin: Int = DEFAULT_DAY_START,
     val dayEndMin: Int = DEFAULT_DAY_END,
-    /** 기본 5종(항상 고정 순서로 먼저) + 사용자가 추가한 커스텀 카테고리(뒤에 추가 순서대로). */
+    /** 기본 5종(남은 것만 고정 순서로 먼저) + 사용자가 추가한 커스텀 카테고리(뒤에 추가 순서대로). */
     val categories: List<Category> = CATEGORY_IDS.map { Category(it) },
+    /** 사용자가 삭제한 기본 카테고리 id — 저장·복원 때도 되살리지 않는다(데이터 초기화 시에만 복구). */
+    val removedDefaultIds: Set<String> = emptySet(),
     /** 상단 요일 묶음 탭(월·화 / 수~금 / 토·일 기본 + 사용자가 추가·수정한 탭). */
     val dayTabs: List<DayTab> = DEFAULT_DAY_TABS,
     /** 상단 맨 앞 ‘오늘’ 탭 표시 여부. */

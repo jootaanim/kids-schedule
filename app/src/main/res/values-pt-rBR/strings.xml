@@ -72,9 +72,7 @@
     <string name="err_no_weekday">Escolha pelo menos um dia</string>
     <string name="dialog_delete_event_title">Excluir evento</string>
     <string name="dialog_delete_event_msg">Excluir \"%1$s\"?</string>
-    <string name="settings_subtitle">Gerencie crianças, horário, categorias e dados</string>
     <string name="section_kids">Crianças</string>
-    <string name="kids_hint">Adicione até 4 crianças e mude o nome e a cor de cada uma.</string>
     <string name="btn_add_child">+ Adicionar criança</string>
     <string name="child_rename">Nome</string>
     <string name="child_color">Cor</string>
@@ -85,6 +83,7 @@
     <string name="dialog_delete_child_msg">Excluir %1$s? Os eventos desta criança também serão excluídos.</string>
     <string name="toast_max_children">Você pode adicionar até 4 crianças</string>
     <string name="toast_min_children">É preciso pelo menos uma criança</string>
+    <string name="toast_min_categories">É necessária pelo menos uma categoria</string>
     <string name="toast_child_added">Criança adicionada</string>
     <string name="toast_child_renamed">Nome alterado</string>
     <string name="toast_child_deleted">Criança excluída</string>
@@ -100,7 +99,6 @@
     <string name="toast_weekend_hidden">Fins de semana ocultos</string>
     <string name="toast_weekend_shown">Fins de semana exibidos</string>
     <string name="section_categories">Categorias</string>
-    <string name="categories_hint">Renomeie ou mude a cor das categorias padrão, ou adicione as suas. As categorias adicionadas podem ser excluídas.</string>
     <string name="toast_category_renamed">Nome da categoria alterado</string>
     <string name="btn_add_category">+ Adicionar</string>
     <string name="btn_add_category_full">+ Adicionar categoria</string>
@@ -161,7 +159,6 @@
     <string name="toast_event_moved">Evento movido</string>
     <string name="toast_event_moved_pickup_clamped">Evento movido · Os horários de embarque e desembarque foram ajustados ao dia</string>
     <string name="section_day_tabs">Abas da agenda</string>
-    <string name="day_tabs_hint">Adicione ou edite as abas de grupos de dias no topo da agenda. Você também pode mostrar ou ocultar Hoje e Tudo.</string>
     <string name="show_today_tab_label">Mostrar aba Hoje</string>
     <string name="show_all_tab_label">Mostrar aba Tudo</string>
     <string name="btn_add_day_tab">+ Adicionar aba</string>
@@ -186,7 +183,6 @@
     <string name="widget_open">Abrir app</string>
 
     <string name="section_share_more">Compartilhar e mais</string>
-    <string name="share_more_hint">Recomende o app para seus amigos ou veja os outros apps do desenvolvedor.</string>
     <string name="btn_share_app">Compartilhar app</string>
     <string name="btn_dev_apps">Ver outros apps do desenvolvedor</string>
     <string name="share_app_tagline">Uma agenda simples para ver a rotina das crianças de um olhar</string>

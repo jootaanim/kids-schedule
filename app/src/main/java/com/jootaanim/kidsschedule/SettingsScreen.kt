@@ -22,14 +22,9 @@ internal fun MainActivity.buildSettingsScreen(): View {
         },
         matchWrap(),
     )
-    col.addView(
-        styledText(getString(R.string.settings_subtitle), 12.5f, col(R.color.text_secondary)).apply {
-            setPadding(0, dp(4f), 0, 0)
-        },
-        matchWrap(),
-    )
 
     // 규칙 14 — ‘앱 공유하기’·‘개발자의 다른 앱 보기’ 카드는 설정 맨 위(첫 카드)에 둔다.
+    // 규칙 16 — 제목만으로 기능을 알 수 있는 항목에는 회색 설명 문구를 넣지 않는다.
     col.addView(buildShareMoreCard(), matchWrap().apply { topMargin = dp(12f) })
     col.addView(buildKidsCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildDisplayHoursCard(), matchWrap().apply { topMargin = dp(10f) })
@@ -47,7 +42,6 @@ internal fun MainActivity.buildSettingsScreen(): View {
 /** ‘앱 공유하기’ — 앱 이름·소개·Play 스토어 링크를 시스템 공유 시트로 보낸다. */
 private fun MainActivity.buildShareMoreCard(): View {
     val card = sectionCard(getString(R.string.section_share_more), "settings_share_more_card")
-    card.addView(hintText(getString(R.string.share_more_hint), "share_more_hint"))
     val share = pillButton(
         text = getString(R.string.btn_share_app),
         textColor = col(R.color.indigo),
@@ -119,7 +113,6 @@ private fun MainActivity.smallPill(text: String, tag: String, tint: Int, onClick
 
 private fun MainActivity.buildKidsCard(): View {
     val card = sectionCard(getString(R.string.section_kids), "settings_kids_card")
-    card.addView(hintText(getString(R.string.kids_hint)))
     for ((i, child) in data.children.withIndex()) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -256,7 +249,6 @@ private fun MainActivity.buildWeekendCard(): View {
 
 private fun MainActivity.buildCategoriesCard(): View {
     val card = sectionCard(getString(R.string.section_categories), "settings_categories_card")
-    card.addView(hintText(getString(R.string.categories_hint)))
     for (cat in data.settings.categories) {
         val id = cat.id
         val row = LinearLayout(this).apply {
@@ -306,16 +298,15 @@ private fun MainActivity.buildCategoriesCard(): View {
         row.addView(smallPill(getString(R.string.child_rename), "btn_rename_cat_$id", col(R.color.indigo)) {
             requestRenameCategory(id)
         })
-        if (cat.isCustom) {
-            row.addView(
-                smallPill(getString(R.string.btn_delete), "btn_delete_cat_$id", col(R.color.red_now)) {
-                    requestDeleteCategory(cat)
-                },
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    leftMargin = dp(4f)
-                },
-            )
-        }
+        // 기본 카테고리도 삭제할 수 있다(마지막 1개만 남으면 안내만 띄운다).
+        row.addView(
+            smallPill(getString(R.string.btn_delete), "btn_delete_cat_$id", col(R.color.red_now)) {
+                requestDeleteCategory(cat)
+            },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                leftMargin = dp(4f)
+            },
+        )
         card.addView(row, matchWrap())
     }
     val add = pillButton(
@@ -362,7 +353,6 @@ private fun MainActivity.toggleRow(label: String, checked: Boolean, tag: String,
 /** ‘시간표 탭 설정’ 카드 — 오늘·전체 탭 표시 + 요일 묶음 탭(추가·수정·삭제·이름 변경). */
 private fun MainActivity.buildDayTabsCard(): View {
     val card = sectionCard(getString(R.string.section_day_tabs), "settings_day_tabs_card")
-    card.addView(hintText(getString(R.string.day_tabs_hint), "day_tabs_hint"))
     card.addView(toggleRow(getString(R.string.show_today_tab_label), data.settings.showTodayTab, "switch_show_today_tab") {
         setShowTodayTab(it)
     })

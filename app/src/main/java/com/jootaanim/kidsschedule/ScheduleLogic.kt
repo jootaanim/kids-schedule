@@ -268,23 +268,45 @@ object ScheduleMutations {
     }
 
     /**
-     * 커스텀 카테고리 삭제 — 그 카테고리의 일정은 기본 '기타 일정'(other)으로 옮긴다.
-     * 기본 5종은 삭제할 수 없고, 없는 id 는 아무것도 바꾸지 않는다.
+     * 카테고리 삭제 — 기본 5종·사용자가 추가한 카테고리 모두 삭제할 수 있다.
+     * 그 카테고리의 일정은 다른 카테고리([reassignTargetFor])로 옮기고,
+     * 마지막 1개만 남는 경우에는 삭제하지 않고 데이터를 그대로 돌려준다.
      */
     fun deleteCategory(
         data: KidsScheduleData,
         categoryId: String,
-        reassignTo: String = "other",
+        reassignTo: String? = null,
     ): KidsScheduleData {
         val target = data.settings.categories.firstOrNull { it.id == categoryId } ?: return data
-        if (!target.isCustom) return data
-        val to = if (reassignTo != categoryId && data.settings.categories.any { it.id == reassignTo }) {
-            reassignTo
-        } else if (categoryId != "other") "other" else "school"
+        val remaining = data.settings.categories.filterNot { it.id == categoryId }
+        if (remaining.isEmpty()) return data
+        val to = reassignTargetFor(data, categoryId, reassignTo) ?: return data
+        val removedDefaults = if (target.id in CATEGORY_IDS) data.settings.removedDefaultIds + target.id else data.settings.removedDefaultIds
         return data.copy(
             events = data.events.map { if (it.categoryId == categoryId) it.copy(categoryId = to) else it },
-            settings = data.settings.copy(categories = data.settings.categories.filterNot { it.id == categoryId }),
+            settings = data.settings.copy(
+                categories = remaining,
+                removedDefaultIds = removedDefaults,
+            ),
         )
+    }
+
+    /**
+     * [categoryId]를 삭제할 때 그 카테고리의 일정이 옮겨 갈 카테고리 id.
+     * 명시한 [reassignTo](남아 있는 다른 카테고리) → 기본 ‘기타 일정’(other) → ‘학교·방과후’(school) → 남은 첫 카테고리 순.
+     * 남는 카테고리가 없으면 null.
+     */
+    fun reassignTargetFor(
+        data: KidsScheduleData,
+        categoryId: String,
+        reassignTo: String? = null,
+    ): String? {
+        val remaining = data.settings.categories.filterNot { it.id == categoryId }
+        if (remaining.isEmpty()) return null
+        return reassignTo?.takeIf { it != categoryId && remaining.any { c -> c.id == it } }
+            ?: remaining.firstOrNull { it.id == "other" }?.id
+            ?: remaining.firstOrNull { it.id == "school" }?.id
+            ?: remaining.first().id
     }
 
     /**

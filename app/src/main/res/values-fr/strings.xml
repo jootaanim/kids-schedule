@@ -72,9 +72,7 @@
     <string name="err_no_weekday">Choisissez au moins un jour</string>
     <string name="dialog_delete_event_title">Supprimer l’événement</string>
     <string name="dialog_delete_event_msg">Supprimer « %1$s » ?</string>
-    <string name="settings_subtitle">Gérez enfants, horaires, catégories et données</string>
     <string name="section_kids">Enfants</string>
-    <string name="kids_hint">Ajoutez jusqu’à 4 enfants et changez leur nom et leur couleur.</string>
     <string name="btn_add_child">+ Ajouter un enfant</string>
     <string name="child_rename">Nom</string>
     <string name="child_color">Couleur</string>
@@ -85,6 +83,7 @@
     <string name="dialog_delete_child_msg">Supprimer %1$s ? Ses événements seront aussi supprimés.</string>
     <string name="toast_max_children">Vous pouvez ajouter jusqu’à 4 enfants</string>
     <string name="toast_min_children">Il faut au moins un enfant</string>
+    <string name="toast_min_categories">Il faut au moins une catégorie</string>
     <string name="toast_child_added">Enfant ajouté</string>
     <string name="toast_child_renamed">Nom modifié</string>
     <string name="toast_child_deleted">Enfant supprimé</string>
@@ -100,7 +99,6 @@
     <string name="toast_weekend_hidden">Week-ends masqués</string>
     <string name="toast_weekend_shown">Week-ends affichés</string>
     <string name="section_categories">Catégories</string>
-    <string name="categories_hint">Renommez ou changez la couleur des catégories par défaut, ou ajoutez les vôtres. Les catégories ajoutées peuvent être supprimées.</string>
     <string name="toast_category_renamed">Catégorie renommée</string>
     <string name="btn_add_category">+ Ajouter</string>
     <string name="btn_add_category_full">+ Ajouter une catégorie</string>
@@ -161,7 +159,6 @@
     <string name="toast_event_moved">Événement déplacé</string>
     <string name="toast_event_moved_pickup_clamped">Événement déplacé · Les horaires de prise en charge ont été ajustés au jour</string>
     <string name="section_day_tabs">Onglets d’emploi du temps</string>
-    <string name="day_tabs_hint">Ajoutez ou modifiez les onglets de groupes de jours en haut de l’emploi du temps. Vous pouvez aussi afficher ou masquer Aujourd’hui et Tout.</string>
     <string name="show_today_tab_label">Afficher l’onglet Aujourd’hui</string>
     <string name="show_all_tab_label">Afficher l’onglet Tout</string>
     <string name="btn_add_day_tab">+ Ajouter un onglet</string>
@@ -186,7 +183,6 @@
     <string name="widget_open">Ouvrir l’appli</string>
 
     <string name="section_share_more">Partager et plus</string>
-    <string name="share_more_hint">Recommandez l’app à vos amis ou découvrez les autres apps du développeur.</string>
     <string name="btn_share_app">Partager l’app</string>
     <string name="btn_dev_apps">Voir les autres apps du développeur</string>
     <string name="share_app_tagline">Un emploi du temps simple pour voir celui des enfants en un coup d’œil</string>

@@ -95,7 +95,7 @@ class CustomCategoryLogicTest {
     }
 
     @Test
-    fun deleteCategory_reassignsEventsToOther_andRefusesDefaults() {
+    fun deleteCategory_reassignsEventsToOther_allowsDeletingDefaults_andKeepsAtLeastOne() {
         var data = ScheduleMutations.addCategory(KidsScheduleData(), "피아노", "online", defaultNames)!!
         data = ScheduleMutations.addCategory(data, "발레", "sport", defaultNames)!!
         data = data.copy(
@@ -103,25 +103,58 @@ class CustomCategoryLogicTest {
                 ev("e1", "custom_1", "피아노 교실"),
                 ev("e2", "custom_2", "발레 교실"),
                 ev("e3", "study", "수학"),
+                ev("e4", "other", "기타"),
             )
         )
 
-        // 기본 카테고리는 삭제되지 않는다
-        assertEquals(data, ScheduleMutations.deleteCategory(data, "study"))
+        // 없는 id 는 아무것도 바꾸지 않는다
         assertEquals(data, ScheduleMutations.deleteCategory(data, "없는id"))
 
-        // 커스텀 삭제 → 그 카테고리 일정은 기본 '기타 일정'(other)으로 이동
+        // v1.0.10 — 기본 카테고리도 삭제할 수 있다: ‘공부·학원’(study) 삭제 → 일정은 기타 일정(other)으로 이동
+        val afterDefault = ScheduleMutations.deleteCategory(data, "study")
+        assertEquals(listOf("school", "online", "sport", "other", "custom_1", "custom_2"), afterDefault.settings.categories.map { it.id })
+        assertEquals("other", afterDefault.events.first { it.id == "e3" }.categoryId)
+        assertEquals("other", afterDefault.events.first { it.id == "e4" }.categoryId)
+        assertTrue("삭제한 기본 카테고리를 기억한다", "study" in afterDefault.settings.removedDefaultIds)
+        assertEquals(4, afterDefault.events.size)
+
+        // 커스텀 삭제 → 그 카테고리 일정은 기본 ‘기타 일정’(other)으로 이동
         val after = ScheduleMutations.deleteCategory(data, "custom_1")
         assertEquals(listOf("school", "study", "online", "sport", "other", "custom_2"), after.settings.categories.map { it.id })
         assertEquals("other", after.events.first { it.id == "e1" }.categoryId)
         assertEquals("custom_2", after.events.first { it.id == "e2" }.categoryId)
         assertEquals("study", after.events.first { it.id == "e3" }.categoryId)
         // 일정 자체는 사라지지 않는다
-        assertEquals(3, after.events.size)
+        assertEquals(4, after.events.size)
+        assertTrue("커스텀 삭제는 removedDefaultIds 를 바꾸지 않는다", after.settings.removedDefaultIds.isEmpty())
 
-        // 다른 커스텀 카테고리를 살릴 대상으로 지정하면 그쪽으로 이동
+        // 다른 카테고리를 살릴 대상으로 지정하면 그쪽으로 이동
         val moved = ScheduleMutations.deleteCategory(data, "custom_1", reassignTo = "custom_2")
         assertEquals("custom_2", moved.events.first { it.id == "e1" }.categoryId)
+
+        // 기본 ‘기타 일정’(other)을 삭제하면 일정은 ‘학교·방과후’(school)로 이동
+        val noOther = ScheduleMutations.deleteCategory(data, "other")
+        assertEquals(listOf("school", "study", "online", "sport", "custom_1", "custom_2"), noOther.settings.categories.map { it.id })
+        assertEquals("school", noOther.events.first { it.id == "e4" }.categoryId)
+        assertEquals("custom_1", noOther.events.first { it.id == "e1" }.categoryId)
+
+        // 남는 카테고리가 없어지면(마지막 1개) 삭제하지 않는다
+        var one = KidsScheduleData(
+            settings = ScheduleSettings(categories = listOf(Category("study"))),
+            events = listOf(ev("e9", "study", "수학")),
+        )
+        assertEquals(one, ScheduleMutations.deleteCategory(one, "study"))
+        assertNull(ScheduleMutations.reassignTargetFor(one, "study"))
+
+        // 카테고리가 2개이면 하나를 지울 수 있고, 남은 하나로 일정이 모인다
+        one = KidsScheduleData(
+            settings = ScheduleSettings(categories = listOf(Category("study"), Category("custom_1", "피아노"))),
+            events = listOf(ev("e9", "study", "수학")),
+        )
+        val lastTwo = ScheduleMutations.deleteCategory(one, "study")
+        assertEquals(listOf("custom_1"), lastTwo.settings.categories.map { it.id })
+        assertEquals("custom_1", lastTwo.events.first { it.id == "e9" }.categoryId)
+        assertEquals(lastTwo, ScheduleMutations.deleteCategory(lastTwo, "custom_1"))
     }
 
     @Test

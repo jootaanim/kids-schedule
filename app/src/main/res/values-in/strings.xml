@@ -72,9 +72,7 @@
     <string name="err_no_weekday">Pilih minimal satu hari</string>
     <string name="dialog_delete_event_title">Hapus jadwal</string>
     <string name="dialog_delete_event_msg">Hapus \"%1$s\"?</string>
-    <string name="settings_subtitle">Kelola anak, jam, kategori, dan data</string>
     <string name="section_kids">Anak</string>
-    <string name="kids_hint">Tambahkan hingga 4 anak dan ubah nama serta warnanya.</string>
     <string name="btn_add_child">+ Tambah anak</string>
     <string name="child_rename">Nama</string>
     <string name="child_color">Warna</string>
@@ -85,6 +83,7 @@
     <string name="dialog_delete_child_msg">Hapus %1$s? Jadwal anak ini juga akan dihapus.</string>
     <string name="toast_max_children">Maksimal 4 anak</string>
     <string name="toast_min_children">Minimal satu anak diperlukan</string>
+    <string name="toast_min_categories">Minimal harus ada satu kategori</string>
     <string name="toast_child_added">Anak ditambahkan</string>
     <string name="toast_child_renamed">Nama diubah</string>
     <string name="toast_child_deleted">Anak dihapus</string>
@@ -100,7 +99,6 @@
     <string name="toast_weekend_hidden">Akhir pekan disembunyikan</string>
     <string name="toast_weekend_shown">Akhir pekan ditampilkan</string>
     <string name="section_categories">Kategori</string>
-    <string name="categories_hint">Ganti nama atau warna kategori bawaan, atau tambahkan kategori sendiri. Kategori yang ditambahkan bisa dihapus.</string>
     <string name="toast_category_renamed">Nama kategori diubah</string>
     <string name="btn_add_category">+ Tambah</string>
     <string name="btn_add_category_full">+ Tambah kategori</string>
@@ -161,7 +159,6 @@
     <string name="toast_event_moved">Acara dipindahkan</string>
     <string name="toast_event_moved_pickup_clamped">Acara dipindahkan · Jam antar-jemput disesuaikan agar tetap di hari yang sama</string>
     <string name="section_day_tabs">Tab jadwal</string>
-    <string name="day_tabs_hint">Tambah atau edit tab grup hari di bagian atas jadwal. Anda juga bisa menampilkan atau menyembunyikan tab Hari ini dan Semua.</string>
     <string name="show_today_tab_label">Tampilkan tab Hari ini</string>
     <string name="show_all_tab_label">Tampilkan tab Semua</string>
     <string name="btn_add_day_tab">+ Tambah tab</string>
@@ -186,7 +183,6 @@
     <string name="widget_open">Buka aplikasi</string>
 
     <string name="section_share_more">Bagikan &amp; lainnya</string>
-    <string name="share_more_hint">Bagikan aplikasi ini ke teman atau lihat aplikasi lain dari pengembang.</string>
     <string name="btn_share_app">Bagikan aplikasi</string>
     <string name="btn_dev_apps">Lihat aplikasi lain dari pengembang</string>
     <string name="share_app_tagline">Aplikasi jadwal sederhana untuk melihat jadwal anak sekilas</string>

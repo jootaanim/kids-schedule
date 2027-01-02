@@ -72,9 +72,7 @@
     <string name="err_no_weekday">Bitte mindestens einen Tag wählen</string>
     <string name="dialog_delete_event_title">Termin löschen</string>
     <string name="dialog_delete_event_msg">\"%1$s\" löschen?</string>
-    <string name="settings_subtitle">Kinder, Zeiten, Kategorien und Daten verwalten</string>
     <string name="section_kids">Kinder</string>
-    <string name="kids_hint">Bis zu 4 Kinder hinzufügen; Name und Farbe sind änderbar.</string>
     <string name="btn_add_child">+ Kind hinzufügen</string>
     <string name="child_rename">Name</string>
     <string name="child_color">Farbe</string>
@@ -85,6 +83,7 @@
     <string name="dialog_delete_child_msg">%1$s löschen? Die Termine dieses Kindes werden ebenfalls gelöscht.</string>
     <string name="toast_max_children">Bis zu 4 Kinder möglich</string>
     <string name="toast_min_children">Mindestens ein Kind ist nötig</string>
+    <string name="toast_min_categories">Mindestens eine Kategorie wird benötigt</string>
     <string name="toast_child_added">Kind hinzugefügt</string>
     <string name="toast_child_renamed">Name geändert</string>
     <string name="toast_child_deleted">Kind gelöscht</string>
@@ -100,7 +99,6 @@
     <string name="toast_weekend_hidden">Wochenenden ausgeblendet</string>
     <string name="toast_weekend_shown">Wochenenden eingeblendet</string>
     <string name="section_categories">Kategorien</string>
-    <string name="categories_hint">Benenne die Standardkategorien um oder ändere ihre Farbe, oder füge eigene hinzu. Eigene Kategorien kannst du löschen.</string>
     <string name="toast_category_renamed">Kategorie umbenannt</string>
     <string name="btn_add_category">+ Hinzufügen</string>
     <string name="btn_add_category_full">+ Kategorie hinzufügen</string>
@@ -161,7 +159,6 @@
     <string name="toast_event_moved">Termin verschoben</string>
     <string name="toast_event_moved_pickup_clamped">Termin verschoben · Abhol- und Bringzeiten wurden an den Tag angepasst</string>
     <string name="section_day_tabs">Zeitplan-Tabs</string>
-    <string name="day_tabs_hint">Füge Wochentagsgruppen-Tabs oben im Zeitplan hinzu oder bearbeite sie. Auch Heute und Alle lassen sich ein-/ausblenden.</string>
     <string name="show_today_tab_label">Heute-Tab anzeigen</string>
     <string name="show_all_tab_label">Alle-Tab anzeigen</string>
     <string name="btn_add_day_tab">+ Tab hinzufügen</string>
@@ -186,7 +183,6 @@
     <string name="widget_open">App öffnen</string>
 
     <string name="section_share_more">Teilen &amp; mehr</string>
-    <string name="share_more_hint">Empfiehl die App an Freunde weiter oder sieh dir die anderen Apps des Entwicklers an.</string>
     <string name="btn_share_app">App teilen</string>
     <string name="btn_dev_apps">Andere Apps des Entwicklers ansehen</string>
     <string name="share_app_tagline">Ein einfacher Kinderplan, der den Zeitplan deiner Kinder auf einen Blick zeigt</string>

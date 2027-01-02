@@ -141,7 +141,7 @@ class BrandingAndLocaleTest {
                 R.string.share_action, R.string.schedule_hint, R.string.privacy_policy,
                 R.string.section_weekend, R.string.show_weekend_label, R.string.show_weekend_hint,
                 R.string.toast_weekend_hidden, R.string.toast_weekend_shown,
-                R.string.section_categories, R.string.categories_hint, R.string.btn_add_category,
+                R.string.section_categories, R.string.btn_add_category, R.string.toast_min_categories,
                 R.string.btn_add_category_full, R.string.dialog_add_category_title, R.string.cat_name_hint,
                 R.string.err_category_required, R.string.err_category_duplicate, R.string.toast_category_added,
                 R.string.toast_category_deleted, R.string.dialog_delete_category_title,
@@ -149,7 +149,7 @@ class BrandingAndLocaleTest {
                 assertTrue("non-blank $tag", c.getString(id).isNotBlank())
             }
             // 버전 라벨은 10개 언어 모두 같고, 번역되면 안 되는 값은 ko 와 달라야 한다
-            assertEquals("v1.0.9", c.getString(R.string.app_version_label))
+            assertEquals("v1.0.10", c.getString(R.string.app_version_label))
             if (tag != "en") {
                 assertFalse("tab_schedule translated $tag", c.getString(R.string.tab_schedule) == "Schedule")
                 assertFalse("tab_settings translated $tag", c.getString(R.string.tab_settings) == "Settings")
@@ -175,7 +175,7 @@ class BrandingAndLocaleTest {
                 R.string.btn_add_category, R.string.btn_add_category_full, R.string.dialog_add_category_title,
                 R.string.cat_name_hint, R.string.err_category_required, R.string.err_category_duplicate,
                 R.string.toast_category_added, R.string.toast_category_deleted,
-                R.string.dialog_delete_category_title, R.string.section_categories, R.string.categories_hint,
+                R.string.dialog_delete_category_title, R.string.section_categories, R.string.toast_min_categories,
             )) {
                 assertTrue("non-blank $tag", c.getString(id).isNotBlank())
             }

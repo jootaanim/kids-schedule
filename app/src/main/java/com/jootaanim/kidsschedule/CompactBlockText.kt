@@ -36,6 +36,7 @@ object CompactBlockText {
     const val TIME_SP = 6.5f
     const val MIN_TIME_SP = 5.0f
     const val SUB_SP = 6.0f
+    const val MIN_SUB_SP = 4.5f
     const val MAX_TITLE_LINES = 2
     const val MAX_TIME_LINES = 1
     const val MAX_SUB_LINES = 4
@@ -47,6 +48,12 @@ object CompactBlockText {
     val TITLE_SP_CANDIDATES: List<Float> =
         generateSequence(MAX_TITLE_SP) { it - TITLE_STEP_SP }
             .takeWhile { it >= MIN_TITLE_SP - 0.001f }
+            .toList()
+
+    /** 승차/하차 글씨 크기 후보 — 6.0 → 4.5sp (큰 글씨부터) */
+    val SUB_SP_CANDIDATES: List<Float> =
+        generateSequence(SUB_SP) { it - 0.5f }
+            .takeWhile { it >= MIN_SUB_SP - 0.001f }
             .toList()
 
     /**
@@ -79,26 +86,24 @@ object CompactBlockText {
             emptyList()
         }
 
-        // 승차/하차: 4줄까지 접어서 온전히 들어가면 포함(아니면 생략).
-        val subLines = if (!subLabel.isNullOrBlank()) {
-            val wrapped = wrap(subLabel, innerW, MAX_SUB_LINES, SUB_SP, false, measure)
-            if (isComplete(wrapped, subLabel)) wrapped else emptyList()
-        } else {
-            emptyList()
-        }
+        // 승차/하차: ‘·’로 이은 묶음(‘승차 5:30’ / ‘하차 7:15’)을 한 줄씩 — 라벨과 시각을 서로 다른 줄로 찢지 않는다.
+        // 6.0 → 4.5sp 로 줄여 가며 묶음째 온전히 들어가는 가장 큰 크기를 고른다.
+        val subFit = fitSubLabel(subLabel, innerW, measure)
+        val subLines = subFit.first
+        val subSp = subFit.second
 
-        fun h(tLines: List<String>, sp: Float, tm: List<String>, tmSp: Float, sb: List<String>): Float =
+        fun h(tLines: List<String>, sp: Float, tm: List<String>, tmSp: Float, sb: List<String>, sbSp: Float): Float =
             tLines.size * sp * pxPerSp * TITLE_LINE_FACTOR +
                 (if (tm.isEmpty()) 0f else tm.size * tmSp * pxPerSp * TIME_LINE_FACTOR) +
-                sb.size * SUB_SP * pxPerSp * SUB_LINE_FACTOR
+                (if (sb.isEmpty()) 0f else sb.size * sbSp * pxPerSp * SUB_LINE_FACTOR)
 
         // 1) 제목(온전) + 시간 + 승차/하차 → 2) 제목 + 시간 → 3) 제목만
         //    같은 단계에서는 ‘한 글자만 다음 줄로 떨어지는 고아 줄’이 없는 배치를 먼저 고른다.
-        data class Extra(val tm: List<String>, val tmSp: Float, val sb: List<String>)
+        data class Extra(val tm: List<String>, val tmSp: Float, val sb: List<String>, val sbSp: Float)
         val levels = listOf(
-            Extra(timeLines, timeSp ?: TIME_SP, subLines),
-            Extra(timeLines, timeSp ?: TIME_SP, emptyList()),
-            Extra(emptyList(), TIME_SP, emptyList()),
+            Extra(timeLines, timeSp ?: TIME_SP, subLines, subSp),
+            Extra(timeLines, timeSp ?: TIME_SP, emptyList(), subSp),
+            Extra(emptyList(), TIME_SP, emptyList(), subSp),
         )
         for (level in levels) {
             for (allowOrphan in listOf(false, true)) {
@@ -106,8 +111,8 @@ object CompactBlockText {
                     val t = wrap(cleanTitle, innerW, MAX_TITLE_LINES, sp, true, measure)
                     if (!isComplete(t, cleanTitle)) continue
                     if (!allowOrphan && isOrphanLine(t)) continue
-                    if (h(t, sp, level.tm, level.tmSp, level.sb) <= innerH) {
-                        return CompactBlockLayout(sp, t, level.tmSp, level.tm, SUB_SP, level.sb)
+                    if (h(t, sp, level.tm, level.tmSp, level.sb, level.sbSp) <= innerH) {
+                        return CompactBlockLayout(sp, t, level.tmSp, level.tm, level.sbSp, level.sb)
                     }
                 }
             }
@@ -118,12 +123,71 @@ object CompactBlockText {
         var tLines = wrap(cleanTitle, innerW, MAX_TITLE_LINES, sp, true, measure)
         var tm = timeLines
         var sb = subLines
-        while (h(tLines, sp, tm, timeSp ?: TIME_SP, sb) > innerH && sb.isNotEmpty()) sb = emptyList()
-        while (h(tLines, sp, tm, timeSp ?: TIME_SP, sb) > innerH && tm.isNotEmpty() && tLines.size > 1) tm = emptyList()
-        if (h(tLines, sp, tm, timeSp ?: TIME_SP, sb) > innerH && tLines.size > 1) tLines = tLines.take(1)
-        if (h(tLines, sp, tm, timeSp ?: TIME_SP, sb) > innerH) tm = emptyList()
-        if (h(tLines, sp, tm, timeSp ?: TIME_SP, sb) > innerH && sb.isNotEmpty()) sb = emptyList()
-        return CompactBlockLayout(sp, tLines, timeSp ?: TIME_SP, tm, SUB_SP, sb)
+        while (h(tLines, sp, tm, timeSp ?: TIME_SP, sb, subSp) > innerH && sb.isNotEmpty()) sb = emptyList()
+        while (h(tLines, sp, tm, timeSp ?: TIME_SP, sb, subSp) > innerH && tm.isNotEmpty() && tLines.size > 1) tm = emptyList()
+        if (h(tLines, sp, tm, timeSp ?: TIME_SP, sb, subSp) > innerH && tLines.size > 1) tLines = tLines.take(1)
+        if (h(tLines, sp, tm, timeSp ?: TIME_SP, sb, subSp) > innerH) tm = emptyList()
+        if (h(tLines, sp, tm, timeSp ?: TIME_SP, sb, subSp) > innerH && sb.isNotEmpty()) sb = emptyList()
+        return CompactBlockLayout(sp, tLines, timeSp ?: TIME_SP, tm, subSp, sb)
+    }
+
+    /**
+     * 승차/하차 문구 배치 — ‘·’ 묶음 단위로 줄을 나눠 ‘하차’와 ‘7:15’ 같은 라벨·시각이 서로 다른 줄로 찢어지지 않게 한다.
+     * 묶음째 들어가는 가장 큰 글씨 크기(6.0 → 4.5sp)를 고르고, 아주 좁은 칸에서만 글자 단위 줄바꿈으로 폴백한다.
+     */
+    private fun fitSubLabel(
+        subLabel: String?,
+        innerW: Float,
+        measure: (text: String, sp: Float, bold: Boolean) -> Float,
+    ): Pair<List<String>, Float> {
+        if (subLabel.isNullOrBlank()) return emptyList<String>() to SUB_SP
+        for (sp in SUB_SP_CANDIDATES) {
+            val grouped = wrapGroups(subLabel, innerW, MAX_SUB_LINES, sp, false, measure)
+            if (grouped != null) return grouped to sp
+        }
+        for (sp in SUB_SP_CANDIDATES) {
+            val wrapped = wrap(subLabel, innerW, MAX_SUB_LINES, sp, false, measure)
+            if (isComplete(wrapped, subLabel)) return wrapped to sp
+        }
+        return emptyList<String>() to SUB_SP
+    }
+
+    /**
+     * ‘·’로 이어 붙인 승차/하차 묶음(‘승차 5:30’ · ‘하차 7:15’)을 묶음째로 줄바꿈한다.
+     * 묶음 안의 라벨과 시각(‘하차’와 ‘7:15’)은 서로 다른 줄로 찢어지지 않는다.
+     * 모든 묶음이 한 줄 폭 안에 들어가고 [maxLines] 줄 안에 담기면 줄 목록을, 아니면 null.
+     */
+    fun wrapGroups(
+        text: String,
+        maxWidth: Float,
+        maxLines: Int,
+        sp: Float,
+        bold: Boolean,
+        measure: (text: String, sp: Float, bold: Boolean) -> Float,
+    ): List<String>? {
+        val clean = text.trim()
+        if (clean.isEmpty() || maxWidth <= 0f || maxLines <= 0) return null
+        if (measure(clean, sp, bold) <= maxWidth) return listOf(clean)
+        val groups = clean.split('·').map { it.trim() }.filter { it.isNotEmpty() }
+        if (groups.isEmpty()) return null
+        val sep = if (clean.contains(" · ")) " · " else "·"
+        val lines = ArrayList<String>()
+        var current = groups.first()
+        if (measure(current, sp, bold) > maxWidth) return null
+        for (i in 1 until groups.size) {
+            val g = groups[i]
+            val candidate = current + sep + g
+            if (measure(candidate, sp, bold) <= maxWidth) {
+                current = candidate
+            } else {
+                if (lines.size + 1 >= maxLines) return null
+                lines.add(current)
+                if (measure(g, sp, bold) > maxWidth) return null
+                current = g
+            }
+        }
+        lines.add(current)
+        return if (lines.size <= maxLines) lines else null
     }
 
     /** 글자 폭에 맞춰 줄을 나누고, 마지막 줄이 넘치면 …로 자른다. */

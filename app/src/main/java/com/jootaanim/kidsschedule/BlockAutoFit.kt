@@ -96,10 +96,17 @@ object BlockAutoFit {
             return null
         }
 
-        // 승차/하차 라벨: 최대 2줄로 접어 온전히 들어오는 가장 큰 크기.
+        // 승차/하차 라벨: ‘·’ 묶음(‘승차 5:30’ / ‘하차 7:15’)째로 최대 2줄에 들어가는 가장 큰 크기.
+        // 라벨과 시각(‘하차’와 ‘7:15’)을 서로 다른 줄로 찢지 않고, 아주 좁은 칸에서만 글자 단위로 접는다.
         fun fitSub(startSp: Float): Pair<Float, List<String>>? {
             if (subLabel.isNullOrBlank()) return null
             var sp = roundHalf(startSp)
+            while (sp >= MIN_SUB_SP - 0.001f) {
+                val lines = CompactBlockText.wrapGroups(subLabel, innerW, MAX_SUB_LINES, sp, false, measure)
+                if (lines != null) return sp to lines
+                sp -= STEP_SP
+            }
+            sp = roundHalf(startSp)
             while (sp >= MIN_SUB_SP - 0.001f) {
                 val lines = CompactBlockText.wrap(subLabel, innerW, MAX_SUB_LINES, sp, false, measure)
                 if (CompactBlockText.isComplete(lines, subLabel)) return sp to lines

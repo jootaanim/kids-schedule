@@ -111,6 +111,31 @@ class ScheduleStoreTest {
     }
 
     @Test
+    fun saveLoad_keepsDeletedDefaultCategoryDeleted_andItsEventsReassigned() {
+        val store = ScheduleStore(ctx)
+        // v1.0.10 — 기본 카테고리 ‘공부·학원’(study)을 삭제하고 저장한다
+        var data = SampleData.build(ctx)
+        data = ScheduleMutations.deleteCategory(data, "study")
+        assertEquals(listOf("school", "online", "sport", "other"), data.settings.categories.map { it.id })
+        store.save(data)
+
+        val loaded = store.loadOrSeed(ctx)
+        assertEquals(listOf("school", "online", "sport", "other"), loaded.settings.categories.map { it.id })
+        assertEquals(setOf("study"), loaded.settings.removedDefaultIds)
+        assertTrue("삭제한 카테고리 일정은 기타 일정으로", loaded.events.none { it.categoryId == "study" })
+        assertTrue(loaded.events.any { it.categoryId == "other" })
+        // 저장된 JSON 에 삭제한 기본 카테고리 기록이 들어 있다
+        val raw = ctx.getSharedPreferences(ScheduleStore.PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(ScheduleStore.KEY_DATA, "")!!
+        assertTrue(raw.contains("\"removedCats\":[\"study\"]"))
+
+        // 다시 기본 카테고리로 되돌리려면 데이터 초기화(KidsScheduleData 기본값)
+        store.save(KidsScheduleData())
+        assertEquals(CATEGORY_IDS, store.loadOrSeed(ctx).settings.categories.map { it.id })
+        assertTrue(store.loadOrSeed(ctx).settings.removedDefaultIds.isEmpty())
+    }
+
+    @Test
     fun saveLoad_roundTripsCustomCategoriesWithColor() {
         val store = ScheduleStore(ctx)
         // 기본 샘플 + 사용자가 추가한 커스텀 카테고리 2개(색 포함)와 커스텀 카테고리 일정

@@ -122,13 +122,38 @@ class CompactBlockTextTest {
         assertEquals(listOf("수영"), swim.titleLines)
         assertTrue("승차·하차 표시", swim.subLines.isNotEmpty())
         assertTrue("승차·하차 완전 표시: ${swim.subLines}", swim.subComplete)
-        assertEquals("승차5:30·하차7:15", swim.subLines.joinToString("").replace(" ", ""))
+        // v1.0.10 — ‘·’ 묶음째 줄을 나눈다: ‘승차 5:30’ / ‘하차 7:15’ (라벨과 시각을 찍지 않는다)
+        assertEquals(listOf("승차 5:30", "하차 7:15"), swim.subLines)
+        assertTrue("승차/하차 글씨 크기 하한 이상", swim.subSp >= CompactBlockText.MIN_SUB_SP - 0.001f)
+        assertEquals("승차5:30하차7:15", swim.subLines.joinToString("").replace(" ", ""))
 
         // 아주 좁고 낮은 블록에서는 승차·하차를 덜어 내고 제목을 살린다
         val tiny = layout("수영", "5:30", "승차 5:30 · 하차 7:15", innerH30)
         assertTrue(tiny.titleComplete)
         assertTrue("높이 안에 들어간다", tiny.heightPx(pxPerSp) <= innerH30 + 0.01f)
         assertTrue("좁은 칸에서는 승차·하차 생략", tiny.subLines.isEmpty())
+    }
+
+    @Test
+    fun pickupDropoff_neverSplitsLabelFromTime_acrossWidths() {
+        val sub = "승차 5:30 · 하차 7:15"
+        // 컴팩트 칸 폭을 60~120px 로 바꿔 가며: 하차와 7:15 가 다른 줄로 찢어지지 않는다
+        for (w in listOf(120f, 90f, 75f, 61.5f)) {
+            val l = CompactBlockText.layout(
+                title = "수영", timeLabel = "5:30", subLabel = sub,
+                innerW = w, innerH = innerH105, pxPerSp = pxPerSp, measure = measure,
+            )
+            assertTrue("w=$w 승차·하차 표시: ${l.subLines}", l.subLines.isNotEmpty())
+            assertTrue("w=$w 완전 표시: ${l.subLines}", l.subComplete)
+            assertTrue(
+                "w=$w 묶음이 찢어졌다: ${l.subLines}",
+                l.subLines.all { it == sub || it == "승차 5:30" || it == "하차 7:15" },
+            )
+            assertFalse("w=$w 고아 라벨 없음", l.subLines.any { it == "승차" || it == "하차" || it == "5:30" || it == "7:15" })
+            assertTrue("w=$w 줄 수 최대 4", l.subLines.size <= CompactBlockText.MAX_SUB_LINES)
+            assertTrue("w=$w 높이 안", l.heightPx(pxPerSp) <= innerH105 + 0.01f)
+            assertTrue("w=$w 너비 안", l.subLines.all { measure(it, l.subSp, false) <= w + 0.01f })
+        }
     }
 
     @Test

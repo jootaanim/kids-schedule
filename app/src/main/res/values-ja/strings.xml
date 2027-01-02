@@ -72,9 +72,7 @@
     <string name="err_no_weekday">曜日を1つ以上選んでください</string>
     <string name="dialog_delete_event_title">予定を削除</string>
     <string name="dialog_delete_event_msg">「%1$s」を削除しますか？</string>
-    <string name="settings_subtitle">お子さん・時間帯・カテゴリ・データ管理</string>
     <string name="section_kids">お子さんの管理</string>
-    <string name="kids_hint">お子さんは4人まで追加でき、名前と色を変更できます。</string>
     <string name="btn_add_child">＋ お子さんを追加</string>
     <string name="child_rename">名前</string>
     <string name="child_color">色</string>
@@ -85,6 +83,7 @@
     <string name="dialog_delete_child_msg">%1$sを削除しますか？このお子さんの予定も削除されます。</string>
     <string name="toast_max_children">お子さんは4人まで追加できます</string>
     <string name="toast_min_children">お子さんは1人以上必要です</string>
+    <string name="toast_min_categories">カテゴリは1つ以上必要です</string>
     <string name="toast_child_added">お子さんを追加しました</string>
     <string name="toast_child_renamed">名前を変更しました</string>
     <string name="toast_child_deleted">お子さんを削除しました</string>
@@ -100,7 +99,6 @@
     <string name="toast_weekend_hidden">土・日を非表示にしました</string>
     <string name="toast_weekend_shown">土・日を表示します</string>
     <string name="section_categories">カテゴリ</string>
-    <string name="categories_hint">基本カテゴリーの名前や色を変更したり、新しいカテゴリーを追加できます。追加したカテゴリーは削除できます。</string>
     <string name="toast_category_renamed">カテゴリ名を変更しました</string>
     <string name="btn_add_category">+ 追加</string>
     <string name="btn_add_category_full">+ カテゴリを追加</string>
@@ -161,7 +159,6 @@
     <string name="toast_event_moved">予定を移動しました</string>
     <string name="toast_event_moved_pickup_clamped">予定を移動しました · 送迎時刻は1日の範囲に合わせて調整しました</string>
     <string name="section_day_tabs">時間割タブの設定</string>
-    <string name="day_tabs_hint">時間割上部に表示する曜日グループのタブを追加・編集できます。「今日」「全体」タブの表示も切り替えられます。</string>
     <string name="show_today_tab_label">「今日」タブを表示</string>
     <string name="show_all_tab_label">「全体」タブを表示</string>
     <string name="btn_add_day_tab">+ タブ追加</string>
@@ -186,7 +183,6 @@
     <string name="widget_open">アプリを開く</string>
 
     <string name="section_share_more">共有・その他</string>
-    <string name="share_more_hint">このアプリを友だちにすすめたり、開発者のほかのアプリを見たりできます。</string>
     <string name="btn_share_app">アプリを共有</string>
     <string name="btn_dev_apps">開発者のほかのアプリを見る</string>
     <string name="share_app_tagline">子どもの予定をひと目で確認できるシンプルな時間割アプリ</string>

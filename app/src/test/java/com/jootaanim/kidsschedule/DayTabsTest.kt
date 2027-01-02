@@ -497,13 +497,13 @@ class DayTabsTest {
         val locales = listOf("en", "ko", "ja", "zh-TW", "es", "pt-BR", "de", "fr", "id", "vi")
         val ids = listOf(
             R.string.schedule_hint, R.string.drag_move_label, R.string.toast_event_moved,
-            R.string.toast_event_moved_pickup_clamped, R.string.section_day_tabs, R.string.day_tabs_hint,
+            R.string.toast_event_moved_pickup_clamped, R.string.section_day_tabs,
             R.string.show_today_tab_label, R.string.show_all_tab_label, R.string.btn_add_day_tab,
             R.string.dialog_add_day_tab_title, R.string.dialog_edit_day_tab_title, R.string.day_tab_name_hint,
             R.string.day_tab_days_label, R.string.err_day_tab_days, R.string.toast_day_tab_added,
             R.string.toast_day_tab_updated, R.string.toast_day_tab_deleted, R.string.btn_edit_day_tab,
             R.string.dialog_delete_day_tab_title, R.string.widget_description, R.string.widget_title,
-            R.string.widget_empty, R.string.widget_refresh, R.string.widget_open, R.string.categories_hint,
+            R.string.widget_empty, R.string.widget_refresh, R.string.widget_open,
             R.string.category_color_title, R.string.btn_color, R.string.toast_category_color_changed,
         )
         for (tag in locales) {

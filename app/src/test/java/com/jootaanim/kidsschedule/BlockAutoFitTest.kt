@@ -123,4 +123,26 @@ class BlockAutoFitTest {
         assertTrue("좁고 짧은 칸은 승차/하차 생략 가능", tight.subLines.isEmpty() || tight.heightPx(pxPerSp) <= 18f + 0.05f)
         assertTrue(tight.titleComplete)
     }
+
+    @Test
+    fun pickupDropoff_keepsLabelAndTimeOnSameLine() {
+        val sub = "승차 5:30 · 하차 7:15"
+        // v1.0.10 — 월·화 칸(약 70dp)·좁은 칸에서도 ‘하차’와 ‘7:15’ 가 서로 다른 줄로 찢어지지 않는다
+        for (w in listOf(140f, 110f, 88f, 70f, 60f, 48f)) {
+            val l = layout("수영", w, 120f, sub = sub)
+            assertTrue("w=$w 승차/하차 표시: ${l.subLines}", l.subLines.isNotEmpty())
+            assertTrue("w=$w 완전 표시", l.subComplete)
+            assertTrue(
+                "w=$w 묶음 유지(‘승차 5:30’ / ‘하차 7:15’ 또는 한 줄): ${l.subLines}",
+                l.subLines.all { it == sub || it == "승차 5:30" || it == "하차 7:15" },
+            )
+            assertTrue("w=$w 줄 수 2 이하", l.subLines.size <= BlockAutoFit.MAX_SUB_LINES)
+            assertFalse("w=$w 고아 라벨·시각 없음", l.subLines.any { it == "승차" || it == "하차" || it == "5:30" || it == "7:15" })
+            assertTrue("w=$w 높이 안", l.heightPx(pxPerSp) <= 120f + 0.05f)
+        }
+        // 사용자 화면 같은 70dp 칸: ‘승차 5:30’ / ‘하차 7:15’ 두 줄로 깔끔하게
+        assertEquals(listOf("승차 5:30", "하차 7:15"), layout("수영", 70f, 120f, sub = sub).subLines)
+        // 아주 넓은 칸은 한 줄에 전부
+        assertEquals(listOf(sub), layout("수영", 140f, 120f, sub = sub).subLines)
+    }
 }

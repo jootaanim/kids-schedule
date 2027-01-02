@@ -32,7 +32,8 @@ internal fun MainActivity.showEventEditor(
     var childId = existing?.childId?.takeIf { id -> data.children.any { it.id == id } }
         ?: prefillChildId?.takeIf { id -> data.children.any { it.id == id } }
         ?: data.children.first().id
-    var categoryId = existing?.categoryId?.takeIf { id -> data.settings.categories.any { it.id == id } } ?: "school"
+    var categoryId = existing?.categoryId?.takeIf { id -> data.settings.categories.any { it.id == id } }
+        ?: data.settings.categories.firstOrNull()?.id ?: "school"
     var weekly = existing?.isWeekly ?: true
     var oneOffDate = existing?.oneOffDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         ?: prefillDate ?: AppClock.today()

@@ -72,9 +72,7 @@
     <string name="err_no_weekday">請至少選擇一天</string>
     <string name="dialog_delete_event_title">刪除行程</string>
     <string name="dialog_delete_event_msg">要刪除「%1$s」嗎？</string>
-    <string name="settings_subtitle">管理孩子、時間範圍、分類與資料</string>
     <string name="section_kids">孩子管理</string>
-    <string name="kids_hint">最多可新增 4 位孩子，並可變更名字與顏色。</string>
     <string name="btn_add_child">＋ 新增孩子</string>
     <string name="child_rename">名字</string>
     <string name="child_color">顏色</string>
@@ -85,6 +83,7 @@
     <string name="dialog_delete_child_msg">要刪除 %1$s 嗎？這位孩子的行程也會一併刪除。</string>
     <string name="toast_max_children">最多只能新增 4 位孩子</string>
     <string name="toast_min_children">至少需要一位孩子</string>
+    <string name="toast_min_categories">至少需要保留一個分類</string>
     <string name="toast_child_added">已新增孩子</string>
     <string name="toast_child_renamed">已變更名字</string>
     <string name="toast_child_deleted">已刪除孩子</string>
@@ -100,7 +99,6 @@
     <string name="toast_weekend_hidden">已隱藏週六·日</string>
     <string name="toast_weekend_shown">已顯示週六·日</string>
     <string name="section_categories">分類</string>
-    <string name="categories_hint">可以更改預設分類的名稱與顏色，或新增自己的分類。新增的分類可以刪除。</string>
     <string name="toast_category_renamed">已變更分類名稱</string>
     <string name="btn_add_category">+ 新增</string>
     <string name="btn_add_category_full">+ 新增分類</string>
@@ -161,7 +159,6 @@
     <string name="toast_event_moved">已移動行程</string>
     <string name="toast_event_moved_pickup_clamped">已移動行程 · 接送時間已調整到當天範圍內</string>
     <string name="section_day_tabs">時間表分頁設定</string>
-    <string name="day_tabs_hint">可以新增或編輯時間表上方的星期分組分頁，也能設定「今天」與「全部」分頁是否顯示。</string>
     <string name="show_today_tab_label">顯示「今天」分頁</string>
     <string name="show_all_tab_label">顯示「全部」分頁</string>
     <string name="btn_add_day_tab">+ 新增分頁</string>
@@ -186,7 +183,6 @@
     <string name="widget_open">開啟應用程式</string>
 
     <string name="section_share_more">分享・更多</string>
-    <string name="share_more_hint">可以推薦這個 App 給朋友，或查看開發者的其他 App。</string>
     <string name="btn_share_app">分享 App</string>
     <string name="btn_dev_apps">查看開發者的其他 App</string>
     <string name="share_app_tagline">一眼掌握孩子行程的簡單時間表 App</string>

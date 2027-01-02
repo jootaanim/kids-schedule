@@ -92,6 +92,9 @@ class ScheduleStore(context: Context) {
                     })
                 }
                 put("cats", cats)
+                val removedCats = JSONArray()
+                for (id in data.settings.removedDefaultIds.sorted()) removedCats.put(id)
+                put("removedCats", removedCats)
                 put("showTodayTab", data.settings.showTodayTab)
                 put("showAllTab", data.settings.showAllTab)
                 val tabs = JSONArray()
@@ -159,8 +162,16 @@ class ScheduleStore(context: Context) {
                     )
                 }
             }
-            // 기본 5종은 항상 고정 순서로 앞에 둔다(이름 유지, 색은 저장값이 기본색과 다를 때만 유지).
-            val defaults = CATEGORY_IDS.map { id ->
+            // 사용자가 삭제한 기본 카테고리(removedCats) — 저장·복원 뒤에도 되살리지 않는다.
+            val removedDefaults = HashSet<String>()
+            sObj.optJSONArray("removedCats")?.let { arr ->
+                for (i in 0 until arr.length()) {
+                    val id = arr.optString(i, "").trim()
+                    if (id in CATEGORY_IDS) removedDefaults.add(id)
+                }
+            }
+            // 기본 5종(삭제된 것을 뺀 나머지)은 항상 고정 순서로 앞에 둔다(이름 유지, 색은 저장값이 기본색과 다를 때만 유지).
+            val defaults = CATEGORY_IDS.filter { it !in removedDefaults }.map { id ->
                 val saved = savedCats.firstOrNull { it.id == id }
                 val savedColor = saved?.colorKey?.takeIf { it in CATEGORY_PALETTE_KEYS && it != id }
                 Category(id = id, customName = saved?.customName, colorKey = savedColor)
@@ -201,10 +212,13 @@ class ScheduleStore(context: Context) {
             } else {
                 DEFAULT_DAY_TABS
             }
+            val merged = defaults + customs
+            val categories = merged.ifEmpty { CATEGORY_IDS.map { Category(it) } }
             val settings = ScheduleSettings(
                 dayStartMin = sObj.optInt("dayStart", ScheduleSettings.DEFAULT_DAY_START),
                 dayEndMin = sObj.optInt("dayEnd", ScheduleSettings.DEFAULT_DAY_END),
-                categories = defaults + customs,
+                categories = categories,
+                removedDefaultIds = if (merged.isEmpty()) emptySet() else removedDefaults,
                 dayTabs = tabs,
                 showTodayTab = sObj.optBoolean("showTodayTab", true),
                 showAllTab = sObj.optBoolean("showAllTab", true),

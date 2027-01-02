@@ -166,8 +166,9 @@ class CustomCategoryUiTest {
         assertEquals("피아노 학원", textOf(act, "cat_name_custom_1"))
         assertEquals(act.col(R.color.cat_online_fg), (requireTag(act, "cat_name_custom_1") as TextView).currentTextColor)
         assertNotNull(findTag(act.window.decorView, "btn_delete_cat_custom_1"))
-        // 기본 카테고리에는 삭제 버튼이 없다
-        assertNull(findTag(act.window.decorView, "btn_delete_cat_study"))
+        // v1.0.10 — 기본 카테고리에도 삭제 버튼이 있다(기본 카테고리도 삭제 가능)
+        assertNotNull(findTag(act.window.decorView, "btn_delete_cat_study"))
+        for (id in CATEGORY_IDS) assertNotNull("기본 카테고리 삭제 버튼 $id", findTag(act.window.decorView, "btn_delete_cat_$id"))
 
         // 시간표 화면 범례에 새 카테고리(색·이름)가 표시되고 필터로 숨김/표시된다
         clickTag(act, "tab_schedule")
@@ -329,7 +330,75 @@ class CustomCategoryUiTest {
         assertTrue(act2.data.settings.categories.none { it.id == "custom_1" })
         assertEquals("other", act2.data.events.first { it.id == "e_ballet" }.categoryId)
         clickTag(act2, "tab_settings")
-        assertNull(findTag(act2.window.decorView, "btn_delete_cat_study"))
+        assertNotNull("기본 카테고리 삭제 버튼은 그대로", findTag(act2.window.decorView, "btn_delete_cat_study"))
+    }
+
+    @Test
+    fun settings_deleteDefaultCategory_movesEventsToOther_persistsAndBlocksLastCategory() {
+        // 기본 카테고리(‘공부·학원’)에 일정이 있는 샘플 데이터
+        val data = SampleData.build(ctx)
+        assertTrue(data.events.any { it.categoryId == "study" })
+        ScheduleStore(ctx).save(data)
+
+        val act = launch()
+        clickTag(act, "tab_settings")
+        // 기본 카테고리 ‘공부·학원’ 의 삭제 버튼을 누르면 확인 다이얼로그
+        clickTag(act, "btn_delete_cat_study")
+        val confirm = ShadowDialog.getLatestDialog() as AlertDialog
+        val texts = ArrayList<String>()
+        collectTexts(confirm.window!!.decorView, texts)
+        assertTrue(texts.contains("카테고리 삭제"))
+        assertTrue("삭제 확인 문구에 이름·이동 대상", texts.any { it.contains("공부·학원") && it.contains("기타 일정") })
+        confirm.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+
+        assertEquals("카테고리를 삭제했어요", ShadowToast.getTextOfLatestToast())
+        assertEquals(listOf("school", "online", "sport", "other"), act.data.settings.categories.map { it.id })
+        assertEquals("study", act.data.settings.removedDefaultIds.single())
+        assertTrue("일정은 기타 일정으로 이동", act.data.events.none { it.categoryId == "study" })
+        assertTrue(act.data.events.any { it.categoryId == "other" && it.title == "수학학원" })
+        assertNull("설정 목록에서도 사라진다", findTag(act.window.decorView, "cat_name_study"))
+
+        // 시간표 범례에도 사라진다
+        clickTag(act, "tab_schedule")
+        assertNull(findTag(act.window.decorView, "legend_study"))
+        assertNotNull(findTag(act.window.decorView, "legend_other"))
+
+        // 재시작 후에도 삭제 상태가 유지된다(기본 카테고리를 되살리지 않는다)
+        val act2 = launch()
+        assertEquals(listOf("school", "online", "sport", "other"), act2.data.settings.categories.map { it.id })
+        clickTag(act2, "tab_settings")
+        assertNull(findTag(act2.window.decorView, "cat_name_study"))
+        // 삭제한 카테고리로 새 일정을 추가하면 남은 첫 카테고리가 기본 선택된다
+        act2.showEventEditor(null, today, "c1", 17 * 60)
+        idle()
+        val editor = ShadowDialog.getLatestDialog() as AlertDialog
+        assertNotNull("편집기에 기본 칩이 있다", findTag(editor.window!!.decorView, "edit_cat_school"))
+        assertNull(findTag(editor.window!!.decorView, "edit_cat_study"))
+        editor.dismiss()
+
+        // 마지막 1개만 남을 때까지 삭제하면 마지막 카테고리는 지울 수 없다
+        clickTag(act2, "btn_delete_cat_online")
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        clickTag(act2, "btn_delete_cat_sport")
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        clickTag(act2, "btn_delete_cat_other")
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        assertEquals(listOf("school"), act2.data.settings.categories.map { it.id })
+        assertEquals("school", act2.data.events.first { it.title == "수학학원" }.categoryId)
+        clickTag(act2, "btn_delete_cat_school")
+        assertEquals("카테고리는 최소 1개 이상 있어야 해요", ShadowToast.getTextOfLatestToast())
+        assertEquals(listOf("school"), act2.data.settings.categories.map { it.id })
+
+        // 데이터 초기화 → 기본 5종이 다시 산다
+        act2.confirmResetAll()
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        assertEquals(CATEGORY_IDS, act2.data.settings.categories.map { it.id })
+        assertTrue(act2.data.settings.removedDefaultIds.isEmpty())
     }
 
     // ───────────── 일정 추가·편집 화면: 카테고리 영역 ‘+ 추가’ ─────────────

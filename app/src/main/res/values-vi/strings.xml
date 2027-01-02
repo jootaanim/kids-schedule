@@ -72,9 +72,7 @@
     <string name="err_no_weekday">Chọn ít nhất một ngày</string>
     <string name="dialog_delete_event_title">Xóa lịch</string>
     <string name="dialog_delete_event_msg">Xóa \"%1$s\"?</string>
-    <string name="settings_subtitle">Quản lý bé, khung giờ, nhóm và dữ liệu</string>
     <string name="section_kids">Quản lý bé</string>
-    <string name="kids_hint">Thêm tối đa 4 bé, đổi được tên và màu của từng bé.</string>
     <string name="btn_add_child">+ Thêm bé</string>
     <string name="child_rename">Tên</string>
     <string name="child_color">Màu</string>
@@ -85,6 +83,7 @@
     <string name="dialog_delete_child_msg">Xóa %1$s? Các lịch của bé này cũng sẽ bị xóa.</string>
     <string name="toast_max_children">Chỉ có thể thêm tối đa 4 bé</string>
     <string name="toast_min_children">Cần ít nhất một bé</string>
+    <string name="toast_min_categories">Cần ít nhất một nhóm</string>
     <string name="toast_child_added">Đã thêm bé</string>
     <string name="toast_child_renamed">Đã đổi tên</string>
     <string name="toast_child_deleted">Đã xóa bé</string>
@@ -100,7 +99,6 @@
     <string name="toast_weekend_hidden">Đã ẩn cuối tuần</string>
     <string name="toast_weekend_shown">Đã hiện cuối tuần</string>
     <string name="section_categories">Nhóm</string>
-    <string name="categories_hint">Đổi tên hoặc màu danh mục mặc định, hoặc thêm danh mục riêng. Danh mục đã thêm có thể xóa.</string>
     <string name="toast_category_renamed">Đã đổi tên nhóm</string>
     <string name="btn_add_category">+ Thêm</string>
     <string name="btn_add_category_full">+ Thêm nhóm</string>
@@ -161,7 +159,6 @@
     <string name="toast_event_moved">Đã di chuyển sự kiện</string>
     <string name="toast_event_moved_pickup_clamped">Đã di chuyển sự kiện · Giờ đưa đón đã được điều chỉnh trong ngày</string>
     <string name="section_day_tabs">Tab thời khóa biểu</string>
-    <string name="day_tabs_hint">Thêm hoặc sửa các tab nhóm ngày ở đầu thời khóa biểu. Bạn cũng có thể hiện hoặc ẩn tab Hôm nay và Tất cả.</string>
     <string name="show_today_tab_label">Hiện tab Hôm nay</string>
     <string name="show_all_tab_label">Hiện tab Tất cả</string>
     <string name="btn_add_day_tab">+ Thêm tab</string>
@@ -186,7 +183,6 @@
     <string name="widget_open">Mở ứng dụng</string>
 
     <string name="section_share_more">Chia sẻ &amp; thêm</string>
-    <string name="share_more_hint">Chia sẻ ứng dụng này với bạn bè hoặc xem các ứng dụng khác của nhà phát triển.</string>
     <string name="btn_share_app">Chia sẻ ứng dụng</string>
     <string name="btn_dev_apps">Xem ứng dụng khác của nhà phát triển</string>
     <string name="share_app_tagline">Ứng dụng thời khóa biểu đơn giản giúp xem lịch của bé trong nháy mắt</string>

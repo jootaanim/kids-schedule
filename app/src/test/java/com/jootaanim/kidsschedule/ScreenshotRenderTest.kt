@@ -29,7 +29,7 @@ import java.time.LocalDateTime
 
 /**
  * Robolectric API 35 · 1080×1920(360×640dp, xxhdpi) 환경에서 핵심 화면을 실제로 렌더해 PNG 로 저장한다.
- * 저장 위치: downloads/kids-schedule-store-v1.0.8/ (SCREENSHOT_OUT_DIR 로 바꿀 수 있음)
+ * 저장 위치: downloads/kids-schedule-store-v1.0.10/ (SCREENSHOT_OUT_DIR 로 바꿀 수 있음)
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -44,7 +44,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/kids-schedule-store-v1.0.8")
+                File("/workspace/downloads/kids-schedule-store-v1.0.10")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )
@@ -393,6 +393,58 @@ class ScreenshotRenderTest {
         clickTag(act, "tab_schedule")
         clickTag(act, "seg_5")
         save(captureBitmap(act), "31_custom_tab_timetable.png")
+    }
+
+    /** v1.0.10 — ① 승차/하차 같은 줄 묶음 ② 설정 설명 문구 제거 ③ 기본 카테고리 삭제 버튼·확인 다이얼로그. */
+    @Test
+    fun renderV110Screens() {
+        val act = launch()
+        idle()
+        layoutFull(act)
+
+        // 40 월·화 탭 — 수영 블록의 ‘승차 5:30’ / ‘하차 7:15’ 가 묶음째 두 줄로(하차와 시각이 같은 줄)
+        clickTag(act, "seg_1")
+        save(captureBitmap(act), "40_v110_montue_pickup_same_line.png")
+        // 40b 수영 블록만 확대해 저장(같은 줄 확인용)
+        val g = act.grids[0]
+        val gridBmp = Bitmap.createBitmap(g.width.coerceAtLeast(1), g.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        g.draw(Canvas(gridBmp))
+        val swim = g.blocks(g.width.toFloat()).first { it.event.id == "e12" }
+        val pad = 8
+        val x0 = (swim.rect.left.toInt() - pad).coerceAtLeast(0)
+        val y0 = (swim.rect.top.toInt() - pad).coerceAtLeast(0)
+        val cw = (swim.rect.width().toInt() + pad * 2).coerceAtMost(gridBmp.width - x0)
+        val ch = (swim.rect.height().toInt() + pad * 2).coerceAtMost(gridBmp.height - y0)
+        val crop = Bitmap.createBitmap(gridBmp, x0, y0, cw, ch)
+        val big = Bitmap.createScaledBitmap(crop, cw * 2, ch * 2, true)
+        val cropFile = File(outDir, "40b_v110_swim_block_crop.png")
+        FileOutputStream(cropFile).use { out -> big.compress(Bitmap.CompressFormat.PNG, 100, out) }
+        assertTrue(cropFile.length() > 5_000)
+        println("SCREENSHOT ${cropFile.absolutePath} ${big.width}x${big.height} ${cropFile.length()} bytes")
+
+        // 41 설정 탭 맨 위 — 앱 공유 · 더 보기 / 아이 관리 설명 문구 없음(설정 부제도 없음)
+        clickTag(act, "tab_settings")
+        save(captureBitmap(act), "41_settings_no_descriptions.png")
+
+        // 42 카테고리 관리 — 기본 카테고리에도 삭제 버튼이 있다
+        scrollToTag(act, "settings_categories_card")
+        save(captureBitmap(act), "42_settings_categories_delete_all.png")
+
+        // 43 기본 카테고리(‘화상·과외’) 삭제 확인 다이얼로그 — 일정은 기타 일정으로 이동 안내
+        clickTag(act, "btn_delete_cat_online")
+        val confirm = ShadowDialog.getLatestDialog() as AlertDialog
+        assertNotNull("delete category dialog shown", confirm)
+        save(composeDialog(act, confirm), "43_delete_default_category_dialog.png")
+        confirm.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        layoutFull(act)
+        scrollToTag(act, "settings_categories_card")
+        save(captureBitmap(act), "44_after_delete_default_category.png")
+
+        // 45 시간표 범례에서도 삭제한 기본 카테고리가 사라지고 일정은 기타 일정으로 모인다
+        clickTag(act, "tab_schedule")
+        clickTag(act, "seg_1")
+        save(captureBitmap(act), "45_schedule_after_default_category_delete.png")
     }
 
     private fun idleFor(ms: Long) {
