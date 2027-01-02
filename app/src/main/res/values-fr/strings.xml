@@ -22,6 +22,12 @@
     <string name="cat_other">Autres</string>
     <string name="legend_toggle_hint">Touchez une catégorie pour l’afficher ou la masquer</string>
     <string name="schedule_hint">Touchez un créneau vide pour ajouter · Touchez un bloc pour modifier · Appui long sur un bloc pour le déplacer</string>
+    <string name="schedule_hint_add_label">Toucher vide</string>
+    <string name="schedule_hint_add_value">Ajouter un événement</string>
+    <string name="schedule_hint_edit_label">Toucher bloc</string>
+    <string name="schedule_hint_edit_value">Modifier</string>
+    <string name="schedule_hint_move_label">Appui long bloc</string>
+    <string name="schedule_hint_move_value">Autre heure/jour</string>
     <string name="time_slot_format">%1$s~%2$s</string>
     <string name="time_end_only">~%1$s</string>
     <string name="time_start_only">%1$s~</string>

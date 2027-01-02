@@ -29,7 +29,7 @@ import java.time.LocalDateTime
 
 /**
  * Robolectric API 35 · 1080×1920(360×640dp, xxhdpi) 환경에서 핵심 화면을 실제로 렌더해 PNG 로 저장한다.
- * 저장 위치: downloads/kids-schedule-store-v1.0.10/ (SCREENSHOT_OUT_DIR 로 바꿀 수 있음)
+ * 저장 위치: downloads/kids-schedule-store-v1.0.11/ (SCREENSHOT_OUT_DIR 로 바꿀 수 있음)
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -44,7 +44,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/kids-schedule-store-v1.0.10")
+                File("/workspace/downloads/kids-schedule-store-v1.0.11")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )
@@ -445,6 +445,48 @@ class ScreenshotRenderTest {
         clickTag(act, "tab_schedule")
         clickTag(act, "seg_1")
         save(captureBitmap(act), "45_schedule_after_default_category_delete.png")
+    }
+
+    /** v1.0.11 — 시간표 맨 아래 사용 안내: 소프트 블루 팁 카드 3줄(빈 칸 탭 → 일정 추가 / 블록 탭 → 수정 / 블록 길게 누르기 → 다른 시간·요일로 이동). */
+    @Test
+    fun renderV111Screens() {
+        val act = launch()
+        idle()
+        layoutFull(act)
+
+        // 50 첫 화면(월요일 기준 기본 탭 ‘월·화’) — 맨 아래 소프트 블루 3줄 팁 카드가 다 보이도록 스크롤
+        scrollToTag(act, "schedule_hint")
+        save(captureBitmap(act), "50_v111_montue_tip_card.png")
+
+        // 51 ‘오늘’ 탭 — 가장 넓은 보기에서도 같은 3줄 팁 카드
+        clickTag(act, "seg_0")
+        scrollToTag(act, "schedule_hint")
+        save(captureBitmap(act), "51_v111_today_tip_card.png")
+
+        // 52 팁 카드만 2배로 확대해 저장(3줄·색·정렬 확인용)
+        val card = findTag(act.window.decorView, "schedule_hint")
+        assertNotNull("tip card", card)
+        val bmp = captureBitmap(act)
+        val raw = boundsIn(act.window.decorView, card!!)
+        val offsetY = act.pageScroll?.scrollY ?: 0
+        val b = android.graphics.Rect(raw.left, raw.top - offsetY, raw.right, raw.bottom - offsetY)
+        assertTrue("tip card fully in viewport: $b (scrollY=$offsetY)", b.top >= 0 && b.bottom <= 1920)
+        val pad = 6
+        val x0 = (b.left - pad).coerceAtLeast(0)
+        val y0 = (b.top - pad).coerceAtLeast(0)
+        val cw = (b.width() + pad * 2).coerceAtMost(bmp.width - x0)
+        val ch = (b.height() + pad * 2).coerceAtMost(bmp.height - y0)
+        val crop = Bitmap.createBitmap(bmp, x0, y0, cw, ch)
+        val big = Bitmap.createScaledBitmap(crop, cw * 2, ch * 2, true)
+        val cropFile = File(outDir, "52_v111_tip_card_crop.png")
+        FileOutputStream(cropFile).use { out -> big.compress(Bitmap.CompressFormat.PNG, 100, out) }
+        assertTrue(cropFile.length() > 5_000)
+        println("SCREENSHOT ${cropFile.absolutePath} ${big.width}x${big.height} ${cropFile.length()} bytes")
+
+        // 53 ‘전체’ 7요일 보기에서도 팁 카드가 카드 밖으로 넘치지 않는다
+        clickTag(act, "seg_4")
+        scrollToTag(act, "schedule_hint")
+        save(captureBitmap(act), "53_v111_allweek_tip_card.png")
     }
 
     private fun idleFor(ms: Long) {

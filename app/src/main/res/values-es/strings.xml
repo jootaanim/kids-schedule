@@ -22,6 +22,12 @@
     <string name="cat_other">Otros</string>
     <string name="legend_toggle_hint">Toca una categoría para mostrar u ocultar</string>
     <string name="schedule_hint">Toca un hueco para añadir · Toca un bloque para editar · Mantén pulsado un bloque para moverlo</string>
+    <string name="schedule_hint_add_label">Toca hueco</string>
+    <string name="schedule_hint_add_value">Añadir evento</string>
+    <string name="schedule_hint_edit_label">Toca bloque</string>
+    <string name="schedule_hint_edit_value">Editar</string>
+    <string name="schedule_hint_move_label">Mantén pulsado</string>
+    <string name="schedule_hint_move_value">Mover a otro día/hora</string>
     <string name="time_slot_format">%1$s~%2$s</string>
     <string name="time_end_only">~%1$s</string>
     <string name="time_start_only">%1$s~</string>

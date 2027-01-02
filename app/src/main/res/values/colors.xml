@@ -56,4 +56,11 @@
     <color name="cat_lime_bg">#E7F5C9</color>
     <color name="cat_lime_fg">#5C7A11</color>
     <color name="cat_lime_line">#CFEA9B</color>
+
+    <!-- 시간표 하단 사용 안내 팁 카드(소프트 블루) -->
+    <color name="hint_card_bg">#EEF4FF</color>
+    <color name="hint_card_stroke">#D6E4FF</color>
+    <color name="hint_label_bg">#DCE8FF</color>
+    <color name="hint_label_text">#1E3A8A</color>
+    <color name="hint_value_text">#2A3B5F</color>
 </resources>

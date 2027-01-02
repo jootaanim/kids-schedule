@@ -22,6 +22,12 @@
     <string name="cat_other">其他行程</string>
     <string name="legend_toggle_hint">點選分類可顯示或隱藏</string>
     <string name="schedule_hint">點空白格新增 · 點區塊編輯 · 長按區塊拖曳到其他時間或星期</string>
+    <string name="schedule_hint_add_label">點空白格</string>
+    <string name="schedule_hint_add_value">新增行程</string>
+    <string name="schedule_hint_edit_label">點區塊</string>
+    <string name="schedule_hint_edit_value">編輯</string>
+    <string name="schedule_hint_move_label">長按區塊</string>
+    <string name="schedule_hint_move_value">拖曳到其他時間或星期</string>
     <string name="time_slot_format">%1$s~%2$s</string>
     <string name="time_end_only">~%1$s</string>
     <string name="time_start_only">%1$s~</string>

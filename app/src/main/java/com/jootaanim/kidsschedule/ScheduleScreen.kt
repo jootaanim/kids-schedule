@@ -202,13 +202,45 @@ internal fun MainActivity.buildScheduleScreen(): View {
     }
     col.addView(legend, matchWrap().apply { topMargin = dp(8f) })
 
-    // ── 6행: 사용 안내 ──
-    col.addView(
-        styledText(getString(R.string.schedule_hint), 10f, col(R.color.text_muted)).apply {
-            tag = "schedule_hint"
-        },
-        matchWrap().apply { topMargin = dp(4f) },
+    // ── 6행: 사용 안내 팁 카드 — 소프트 블루 카드에 한 줄에 한 동작씩 3줄로 또렷하게 ──
+    val tipCard = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        tag = "schedule_hint"
+        contentDescription = getString(R.string.schedule_hint)
+        background = rounded(col(R.color.hint_card_bg), 12f, 1f, col(R.color.hint_card_stroke))
+        setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+    }
+    val tipRows = listOf(
+        Triple("add", R.string.schedule_hint_add_label, R.string.schedule_hint_add_value),
+        Triple("edit", R.string.schedule_hint_edit_label, R.string.schedule_hint_edit_value),
+        Triple("move", R.string.schedule_hint_move_label, R.string.schedule_hint_move_value),
     )
+    for ((i, spec) in tipRows.withIndex()) {
+        val (key, labelRes, valueRes) = spec
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            tag = "schedule_hint_row_$key"
+        }
+        val label = styledText(getString(labelRes), 12f, col(R.color.hint_label_text), bold = true).apply {
+            tag = "schedule_hint_label_$key"
+            maxLines = 1
+            gravity = Gravity.CENTER
+            background = rounded(col(R.color.hint_label_bg), 7f)
+            setPadding(dp(7f), dp(3f), dp(7f), dp(3f))
+        }
+        val value = styledText(getString(valueRes), 12.5f, col(R.color.hint_value_text), medium = true).apply {
+            tag = "schedule_hint_value_$key"
+            maxLines = 1
+        }
+        row.addView(label, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        row.addView(
+            value,
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(8f) },
+        )
+        tipCard.addView(row, matchWrap().apply { topMargin = if (i == 0) 0 else dp(6f) })
+    }
+    col.addView(tipCard, matchWrap().apply { topMargin = dp(8f) })
     return col
 }
 

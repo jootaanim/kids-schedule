@@ -22,6 +22,12 @@
     <string name="cat_other">その他</string>
     <string name="legend_toggle_hint">カテゴリを押して表示・非表示</string>
     <string name="schedule_hint">空き枠をタップして追加 · ブロックをタップして編集 · 長押しで時間・曜日を移動</string>
+    <string name="schedule_hint_add_label">空き枠タップ</string>
+    <string name="schedule_hint_add_value">予定を追加</string>
+    <string name="schedule_hint_edit_label">ブロックタップ</string>
+    <string name="schedule_hint_edit_value">編集</string>
+    <string name="schedule_hint_move_label">ブロック長押し</string>
+    <string name="schedule_hint_move_value">他の時間・曜日へ移動</string>
     <string name="time_slot_format">%1$s~%2$s</string>
     <string name="time_end_only">~%1$s</string>
     <string name="time_start_only">%1$s~</string>

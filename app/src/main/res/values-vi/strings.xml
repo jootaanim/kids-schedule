@@ -22,6 +22,12 @@
     <string name="cat_other">Khác</string>
     <string name="legend_toggle_hint">Chạm vào nhóm để hiện hoặc ẩn</string>
     <string name="schedule_hint">Chạm ô trống để thêm · Chạm khối để sửa · Nhấn giữ khối để di chuyển</string>
+    <string name="schedule_hint_add_label">Chạm ô trống</string>
+    <string name="schedule_hint_add_value">Thêm lịch</string>
+    <string name="schedule_hint_edit_label">Chạm khối</string>
+    <string name="schedule_hint_edit_value">Sửa</string>
+    <string name="schedule_hint_move_label">Nhấn giữ khối</string>
+    <string name="schedule_hint_move_value">Sang giờ/ngày khác</string>
     <string name="time_slot_format">%1$s~%2$s</string>
     <string name="time_end_only">~%1$s</string>
     <string name="time_start_only">%1$s~</string>

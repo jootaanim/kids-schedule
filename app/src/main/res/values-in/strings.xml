@@ -22,6 +22,12 @@
     <string name="cat_other">Lainnya</string>
     <string name="legend_toggle_hint">Ketuk kategori untuk tampil atau sembunyikan</string>
     <string name="schedule_hint">Ketuk ruang kosong untuk menambah · Ketuk blok untuk mengedit · Tekan lama blok untuk memindahkannya</string>
+    <string name="schedule_hint_add_label">Ketuk kosong</string>
+    <string name="schedule_hint_add_value">Tambah jadwal</string>
+    <string name="schedule_hint_edit_label">Ketuk blok</string>
+    <string name="schedule_hint_edit_value">Edit</string>
+    <string name="schedule_hint_move_label">Tekan lama blok</string>
+    <string name="schedule_hint_move_value">Pindah hari/jam</string>
     <string name="time_slot_format">%1$s~%2$s</string>
     <string name="time_end_only">~%1$s</string>
     <string name="time_start_only">%1$s~</string>

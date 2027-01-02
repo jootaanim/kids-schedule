@@ -56,4 +56,11 @@
     <color name="cat_lime_bg">#2F3B18</color>
     <color name="cat_lime_fg">#C0D86B</color>
     <color name="cat_lime_line">#455626</color>
+
+    <!-- 시간표 하단 사용 안내 팁 카드(다크 — 어두운 남색 배경에 밝은 하늘색 글자) -->
+    <color name="hint_card_bg">#1A2942</color>
+    <color name="hint_card_stroke">#2F4268</color>
+    <color name="hint_label_bg">#24385C</color>
+    <color name="hint_label_text">#C7D8FF</color>
+    <color name="hint_value_text">#D3DDF0</color>
 </resources>

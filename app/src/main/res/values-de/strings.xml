@@ -22,6 +22,12 @@
     <string name="cat_other">Sonstiges</string>
     <string name="legend_toggle_hint">Kategorie antippen zum Ein-/Ausblenden</string>
     <string name="schedule_hint">Leere Stelle tippen zum Hinzufügen · Block tippen zum Bearbeiten · Block gedrückt halten zum Verschieben</string>
+    <string name="schedule_hint_add_label">Leere Stelle</string>
+    <string name="schedule_hint_add_value">Termin hinzufügen</string>
+    <string name="schedule_hint_edit_label">Block tippen</string>
+    <string name="schedule_hint_edit_value">Bearbeiten</string>
+    <string name="schedule_hint_move_label">Block gedrückt halten</string>
+    <string name="schedule_hint_move_value">Andere Zeit/Tag</string>
     <string name="time_slot_format">%1$s~%2$s</string>
     <string name="time_end_only">~%1$s</string>
     <string name="time_start_only">%1$s~</string>

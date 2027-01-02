@@ -4,7 +4,7 @@
     <string name="privacy_policy_url" translatable="false">https://jootaanim.github.io/kids-schedule/privacy-policy.html</string>
     <string name="dev_page_url" translatable="false">https://jootaanim.github.io/</string>
     <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/7641733861</string>
-    <string name="app_version_label" translatable="false">v1.0.10</string>
+    <string name="app_version_label" translatable="false">v1.0.11</string>
     <string name="app_name">Simple Kids Schedule</string>
     <string name="tab_schedule">Schedule</string>
     <string name="tab_settings">Settings</string>
@@ -26,6 +26,12 @@
     <string name="cat_other">Other</string>
     <string name="legend_toggle_hint">Tap a category to show or hide it</string>
     <string name="schedule_hint">Tap an empty spot to add · Tap a block to edit · Press and hold a block to move it</string>
+    <string name="schedule_hint_add_label">Tap empty slot</string>
+    <string name="schedule_hint_add_value">Add event</string>
+    <string name="schedule_hint_edit_label">Tap block</string>
+    <string name="schedule_hint_edit_value">Edit</string>
+    <string name="schedule_hint_move_label">Hold block</string>
+    <string name="schedule_hint_move_value">Move to another time/day</string>
     <string name="time_slot_format">%1$s~%2$s</string>
     <string name="time_end_only">~%1$s</string>
     <string name="time_start_only">%1$s~</string>
