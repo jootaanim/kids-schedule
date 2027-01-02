@@ -173,8 +173,11 @@ class MainActivityTest {
         for (name in listOf("학교·방과후", "공부·학원", "화상·과외", "예체능·스포츠", "기타 일정")) {
             assertTrue("legend name $name", texts.contains(name))
         }
-        // 사용 안내
-        assertTrue(texts.any { it.startsWith("빈 칸을 눌러 일정 추가 · 블록을 눌러 수정") })
+        // 사용 안내 — v1.0.11 소프트 블루 팁 카드 3줄(한 줄에 한 동작)
+        assertNotNull("schedule_hint 카드", findTag(act.window.decorView, "schedule_hint"))
+        for (tip in listOf("빈 칸 탭", "일정 추가", "블록 탭", "수정", "블록 길게 누르기", "다른 시간·요일로 이동")) {
+            assertTrue("tip text $tip", texts.contains(tip))
+        }
     }
 
     @Test
